@@ -104,3 +104,6 @@ Każdy etap ma w Git swój znacznik (tag), więc można wrócić do dowolnego z 
 
 ## v0.15.5
 - Nagłówek startu: „Mów po angielsku!” i „Błędy są w porządku. Na nich się uczymy.”
+
+## v0.15.6
+- Większe Home PROJEKT, mały biały napis English.
