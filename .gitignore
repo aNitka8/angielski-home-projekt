@@ -1,0 +1,6 @@
+_seed.html
+_index_full.html
+dist/
+node_modules/
+*.key
+.env

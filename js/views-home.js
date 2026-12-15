@@ -1,0 +1,96 @@
+/* Ekrany: powitanie (wybór poziomu), ekran główny, ustawienia. */
+(function () {
+  'use strict';
+  var HP = window.HP, h = HP.h;
+
+  function levelCards(onPick, current) {
+    return Object.keys(HP.levels).map(function (k) {
+      var L = HP.levels[k];
+      return h('button', { class: 'level-card' + (current === k ? ' on' : ''), onclick: function () { onPick(k); } },
+        h('span', { class: 'em' }, L.em),
+        h('span', {}, h('b', {}, L.name + ' '), h('span', { class: 'badge' }, L.cefr), h('br'), h('span', { class: 'muted small' }, L.desc)));
+    });
+  }
+
+  HP.views.start = function (root) {
+    root.append(
+      h('div', { class: 'hero' },
+        h('h1', {}, 'Witaj w ', h('span', { class: 'accent' }, 'Home Projekt English'), ' 👋'),
+        h('p', {}, 'Nauczysz się angielskiego w prosty sposób – w sytuacjach z życia: w sklepie, w urzędzie, u lekarza, w podróży. Wszystko po polsku.')),
+      h('h2', {}, 'Na jakim jesteś poziomie?'),
+      h('p', { class: 'muted' }, 'Spokojnie – możesz to zmienić w każdej chwili. Aplikacja sama też podpowie, jeśli zauważy, że radzisz sobie lepiej.'),
+      levelCards(function (k) { HP.state.level = k; HP.save(); HP.go('#/home'); }),
+      h('button', { class: 'btn ghost block', onclick: function () { HP.go('#/test'); } }, '🧪 Nie wiem – zrób mi krótki test (2 minuty)'),
+      h('p', { class: 'foot' }, 'Home Projekt Anita Uchnast-Klimczyk'));
+  };
+
+  function dueCount() {
+    var t = HP.today(), c = HP.state.cards;
+    return HP.deck(HP.state.level).filter(function (x) { return !c[x.id] || c[x.id].due <= t; }).length;
+  }
+
+  HP.views.home = function (root) {
+    var s = HP.state, S = HP.data.situations;
+    var lesson = S[Math.floor(Date.now() / 864e5) % S.length];
+    var due = dueCount();
+    var doneN = Object.keys(s.done).length;
+    root.append(
+      h('div', { class: 'hero' },
+        h('h1', {}, 'Cześć! Uczymy się? ', h('span', { class: 'accent' }, '✨')),
+        h('p', {}, s.streak > 1 ? 'Świetnie – uczysz się już ' + s.streak + ' dni z rzędu!' : 'Kilka minut dziennie robi dużą różnicę.'),
+        h('div', { class: 'stats' },
+          h('div', { class: 'stat' }, h('b', {}, '🔥 ' + s.streak), 'dni z rzędu'),
+          h('div', { class: 'stat' }, h('b', {}, '⭐ ' + s.xp), 'punktów'),
+          h('div', { class: 'stat' }, h('b', {}, '✅ ' + doneN), 'sytuacji'))),
+      h('a', { class: 'card', href: '#/situation/' + lesson.id, style: 'display:block;text-decoration:none;color:inherit' },
+        h('div', { class: 'row' }, h('span', { style: 'font-size:2.2rem' }, lesson.icon),
+          h('div', { class: 'grow' }, h('span', { class: 'badge' }, 'LEKCJA DNIA'), h('h3', {}, lesson.title), h('span', { class: 'muted small' }, lesson.desc)),
+          h('span', { class: 'btn accent' }, 'Start'))),
+      h('div', { class: 'grid' },
+        tile('💬', 'Rozmowa po angielsku', '#/chat'),
+        tile('🃏', due ? 'Fiszki (' + due + ')' : 'Fiszki', '#/cards'),
+        tile('🎯', 'Szybki quiz', '#/quiz'),
+        tile('🧪', 'Test poziomu', '#/test')),
+      h('h2', { style: 'margin-top:1.2rem' }, 'Sytuacje na dziś'),
+      h('div', { class: 'grid' }, HP.shuffle(S).slice(0, 4).map(function (x) { return tile(x.icon, x.title, '#/situation/' + x.id, s.done[x.id]); })),
+      h('p', {}, h('a', { class: 'btn ghost block', href: '#/situations' }, 'Zobacz wszystkie sytuacje →')),
+      h('p', { class: 'foot' }, 'Home Projekt Anita Uchnast-Klimczyk'));
+  };
+
+  function tile(icon, label, href, done) {
+    return h('a', { class: 'tile' + (done ? ' done' : ''), href: href }, done ? h('span', { class: 'tick' }, '✓') : null, h('span', { class: 'big' }, icon), h('b', {}, label));
+  }
+  HP.tile = tile;
+
+  HP.views.settings = function (root) {
+    var s = HP.state;
+    var key = h('input', { type: 'password', placeholder: 'sk-ant-…', autocomplete: 'off', value: s.key || '' });
+    var model = h('select', {},
+      h('option', { value: 'claude-haiku-5-5' }, 'Haiku 5.5 – szybki i najtańszy (polecany)'),
+      h('option', { value: 'claude-sonnet-5-5' }, 'Sonnet 5.5 – dokładniejszy, droższy'));
+    model.value = s.model;
+    var theme = h('select', {}, h('option', { value: 'auto' }, 'Automatycznie'), h('option', { value: 'light' }, 'Jasny'), h('option', { value: 'dark' }, 'Ciemny'));
+    theme.value = s.theme;
+    var auto = h('input', { type: 'checkbox' }); auto.checked = s.auto;
+    var voice = h('input', { type: 'checkbox' }); voice.checked = s.voice;
+    root.append(
+      h('h1', {}, 'Ustawienia'),
+      h('div', { class: 'card' }, h('h3', {}, 'Twój poziom'),
+        levelCards(function (k) { s.level = k; HP.save(); HP.toast('Poziom zmieniony'); HP.go('#/settings'); }, s.level),
+        h('label', {}, auto, ' Aplikacja sama podpowiada zmianę poziomu na podstawie rozmów')),
+      h('div', { class: 'card' }, h('h3', {}, 'Rozmowa z nauczycielem AI'),
+        h('p', { class: 'muted small' }, 'Żeby AI sprawdzało dowolne zdania i rozpoznawało poziom, potrzebny jest klucz API z console.anthropic.com. Klucz zostaje tylko w tej przeglądarce i nigdzie nie jest wysyłany poza Anthropic. Korzystanie jest płatne wg zużycia (przy modelu Haiku to grosze). Bez klucza działa tryb podstawowy.'),
+        h('label', {}, 'Klucz API'), key, h('label', {}, 'Model'), model),
+      h('div', { class: 'card' }, h('h3', {}, 'Wygląd i dźwięk'),
+        h('label', {}, 'Motyw'), theme,
+        h('label', {}, voice, ' Odczytuj angielskie zdania na głos')),
+      h('button', { class: 'btn block', onclick: function () {
+        s.key = key.value.trim(); s.model = model.value; s.theme = theme.value; s.auto = auto.checked; s.voice = voice.checked;
+        HP.save(); HP.applyTheme(); HP.toast('Zapisano ✓');
+      } }, 'Zapisz ustawienia'),
+      h('p', {}, h('button', { class: 'btn ghost block', onclick: function () {
+        if (confirm('Na pewno usunąć cały postęp i ustawienia?')) { HP.reset(); HP.go('#/start'); }
+      } }, 'Usuń cały postęp')),
+      h('p', { class: 'foot' }, 'Home Projekt Anita Uchnast-Klimczyk · wersja ' + HP.version));
+  };
+})();

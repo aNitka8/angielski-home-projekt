@@ -1,0 +1,135 @@
+/* Rdzeń aplikacji: stan zapisany w przeglądarce, pomocnicze funkcje, przełączanie ekranów. */
+(function () {
+  'use strict';
+  var KEY = 'hp-english-v1';
+  var HP = window.HP = { views: {}, data: {}, version: '0.5.0' };
+
+  var DEF = {
+    level: null,          // 'p' początkujący, 's' średni, 'z' zaawansowany
+    auto: true,           // czy aplikacja sama podpowiada zmianę poziomu
+    xp: 0, streak: 0, last: '', days: {},
+    cards: {}, done: {}, est: [], mist: {}, chats: 0,
+    key: '', model: 'claude-haiku-5-5', voice: true, theme: 'auto'
+  };
+
+  function load() { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } }
+  HP.state = Object.assign(JSON.parse(JSON.stringify(DEF)), load());
+  HP.save = function () { try { localStorage.setItem(KEY, JSON.stringify(HP.state)); } catch (e) { /* tryb prywatny */ } };
+  HP.reset = function () { try { localStorage.removeItem(KEY); } catch (e) {} HP.state = JSON.parse(JSON.stringify(DEF)); };
+
+  HP.levels = {
+    p: { name: 'Początkujący', cefr: 'A1–A2', em: '🌱', desc: 'Pierwsze słowa, proste zdania, podstawowe sytuacje.' },
+    s: { name: 'Średni', cefr: 'B1–B2', em: '🌿', desc: 'Swobodniejsze rozmowy, opowiadanie, załatwianie spraw.' },
+    z: { name: 'Zaawansowany', cefr: 'C1+', em: '🌳', desc: 'Płynna, precyzyjna mowa, formalne i zawodowe sytuacje.' }
+  };
+  HP.cefrToLevel = function (c) {
+    c = String(c || '').toUpperCase();
+    if (/^A/.test(c)) return 'p';
+    if (/^B/.test(c)) return 's';
+    if (/^C/.test(c)) return 'z';
+    return null;
+  };
+  HP.cefrNum = function (c) { return { A1: 1, A2: 2, B1: 3, B2: 4, C1: 5, C2: 6 }[String(c).toUpperCase()] || 0; };
+
+  HP.today = function (d) { return (d || new Date()).toLocaleDateString('sv'); };
+  HP.addXp = function (n) {
+    var s = HP.state, t = HP.today();
+    s.xp += n;
+    s.days[t] = (s.days[t] || 0) + n;
+    if (s.last !== t) {
+      var y = new Date(); y.setDate(y.getDate() - 1);
+      s.streak = (s.last === HP.today(y)) ? s.streak + 1 : 1;
+      s.last = t;
+    }
+    HP.save();
+  };
+
+  /* Tworzenie elementów: h('div', {class:'x', onclick: fn}, 'tekst', inny element) */
+  HP.h = function (tag, props) {
+    var el = document.createElement(tag);
+    for (var k in (props || {})) {
+      var v = props[k];
+      if (v == null || v === false) continue;
+      if (k.slice(0, 2) === 'on' && typeof v === 'function') el.addEventListener(k.slice(2), v);
+      else if (k === 'class') el.className = v;
+      else el.setAttribute(k, v === true ? '' : v);
+    }
+    for (var i = 2; i < arguments.length; i++) add(el, arguments[i]);
+    return el;
+  };
+  function add(el, c) {
+    if (c == null || c === false) return;
+    if (Array.isArray(c)) c.forEach(function (x) { add(el, x); });
+    else el.appendChild(c.nodeType ? c : document.createTextNode(String(c)));
+  }
+  HP.shuffle = function (a) {
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  };
+
+  /* Wymowa (głos z przeglądarki) */
+  HP.speak = function (text, slow) {
+    if (!('speechSynthesis' in window)) { HP.toast('Ta przeglądarka nie czyta na głos.'); return; }
+    try {
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-GB'; u.rate = slow ? 0.7 : 0.92;
+      var v = window.speechSynthesis.getVoices().filter(function (x) { return /^en/i.test(x.lang); })[0];
+      if (v) u.voice = v;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  };
+  HP.speakBtn = function (text) {
+    return HP.h('button', { class: 'icon-btn', 'aria-label': 'Posłuchaj', title: 'Posłuchaj', onclick: function (e) { e.stopPropagation(); HP.speak(text); } }, '🔊');
+  };
+
+  HP.toast = function (msg) {
+    var t = HP.h('div', { class: 'toast', role: 'status' }, msg);
+    document.body.appendChild(t);
+    setTimeout(function () { t.remove(); }, 2600);
+  };
+
+  HP.go = function (hash) { if (location.hash === hash) HP.route(); else location.hash = hash; };
+
+  /* Motyw jasny / ciemny */
+  HP.applyTheme = function () {
+    var t = HP.state.theme;
+    if (t === 'auto') t = (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  };
+
+  var TAB = { home: 'home', situations: 'situations', situation: 'situations', practice: 'situations',
+              chat: 'chat', cards: 'cards', quiz: 'cards', progress: 'progress', test: 'progress', settings: 'progress' };
+
+  HP.route = function () {
+    var parts = (location.hash.replace(/^#\/?/, '') || 'home').split('/');
+    var name = parts[0];
+    if (!HP.state.level && name !== 'start' && name !== 'test') { location.hash = '#/start'; return; }
+    var view = HP.views[name] || HP.views.home;
+    var root = document.getElementById('view');
+    root.innerHTML = '';
+    window.scrollTo(0, 0);
+    document.body.classList.toggle('no-tabs', name === 'start');
+    var tabs = document.getElementById('tabs');
+    tabs.style.display = name === 'start' ? 'none' : '';
+    [].forEach.call(tabs.querySelectorAll('a'), function (a) { a.classList.toggle('on', a.dataset.tab === TAB[name]); });
+    var chip = document.getElementById('levelChip');
+    var L = HP.levels[HP.state.level];
+    chip.textContent = L ? L.em + ' ' + L.name : 'Wybierz poziom';
+    try { view(root, parts.slice(1)); } catch (e) {
+      root.appendChild(HP.h('div', { class: 'card' }, HP.h('h2', {}, 'Ups, coś poszło nie tak'), HP.h('p', {}, String(e && e.message || e))));
+    }
+  };
+
+  HP.init = function () {
+    HP.applyTheme();
+    window.addEventListener('hashchange', HP.route);
+    if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', HP.applyTheme);
+    if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
+    HP.route();
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    }
+  };
+})();
