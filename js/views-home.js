@@ -47,19 +47,27 @@
         h('div', { class: 'row' }, h('span', { style: 'font-size:2.2rem' }, lesson.icon),
           h('div', { class: 'grow' }, h('span', { class: 'badge' }, 'LEKCJA DNIA'), h('h3', {}, lesson.title), h('span', { class: 'muted small' }, lesson.desc)),
           h('span', { class: 'btn accent' }, 'Start'))),
-      h('div', { class: 'grid' },
-        tile('💬', 'Rozmowa po angielsku', '#/chat'),
-        tile('🃏', due ? 'Fiszki (' + due + ')' : 'Fiszki', '#/cards'),
-        tile('🎯', 'Szybki quiz', '#/quiz'),
-        tile('🧪', 'Test poziomu', '#/test')),
+      h('div', { class: 'shortcuts' },
+        shortcut('💬', 'Rozmowa', 'Pisz po angielsku, poprawię po polsku', '#/chat', 'c-teal'),
+        shortcut('🃏', 'Fiszki', due ? due + ' do powtórki' : 'Powtórki słówek', '#/cards', 'c-sun'),
+        shortcut('🎯', 'Quiz', '8 szybkich pytań', '#/quiz', 'c-rose'),
+        shortcut('🧪', 'Test poziomu', '2 minuty', '#/test', 'c-sky')),
       h('h2', { style: 'margin-top:1.2rem' }, 'Sytuacje na dziś'),
       h('div', { class: 'grid' }, HP.shuffle(S).slice(0, 4).map(function (x) { return tile(x.icon, x.title, '#/situation/' + x.id, s.done[x.id]); })),
       h('p', {}, h('a', { class: 'btn ghost block', href: '#/situations' }, 'Zobacz wszystkie sytuacje →')),
       h('p', { class: 'foot' }, 'Home Projekt Anita Uchnast-Klimczyk'));
   };
 
+  function shortcut(icon, title, sub, href, cls) {
+    return h('a', { class: 'shortcut ' + cls, href: href },
+      h('span', { class: 'sc-ic' }, icon),
+      h('span', { class: 'sc-t' }, title),
+      h('span', { class: 'sc-s' }, sub),
+      h('span', { class: 'sc-go', 'aria-hidden': 'true' }, '→'));
+  }
+
   function tile(icon, label, href, done) {
-    return h('a', { class: 'tile' + (done ? ' done' : ''), href: href }, done ? h('span', { class: 'tick' }, '✓') : null, h('span', { class: 'big' }, icon), h('b', {}, label));
+    return h('a', { class: 'tile' + (done ? ' done' : ''), href: href }, done ? h('span', { class: 'tick' }, '✓') : null, h('span', { class: 'big' }, h('span', { class: 'bubble-ic' }, icon)), h('b', {}, label));
   }
   HP.tile = tile;
 

@@ -3,6 +3,10 @@
 Każdy etap ma w Git swój znacznik (tag), więc można wrócić do dowolnego z nich:
 `git checkout v0.2` (a potem `git checkout main`, żeby wrócić do najnowszej wersji).
 
+## v0.7 – Ładniejsze skróty
+- Kolorowe kafelki skrótów (Rozmowa, Fiszki, Quiz, Test poziomu) z ikoną, opisem i strzałką.
+- Miękkie ikony w kafelkach sytuacji.
+
 ## v0.6 – Instalacja na telefonie
 - Przycisk „Dodaj apkę na ekran główny” (ekran Start i Ustawienia) – na Androidzie instaluje jednym kliknięciem, na iPhonie pokazuje krótką instrukcję.
 - Ikony PNG 192/512 i znaczniki dla iPhone, aby skrót miał ładną ikonę.
