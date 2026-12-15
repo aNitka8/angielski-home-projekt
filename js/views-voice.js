@@ -52,7 +52,21 @@
         return o;
       }).catch(function (e) { var o = offline(m, text); o.err = e.message; return o; });
     }
-    return Promise.resolve(offline(m, text));
+    return free(m, text).catch(function () { return offline(m, text); });
+  }
+
+  /* Bezpłatny silnik: tłumaczenie i gramatyka bez klucza */
+  function free(m, text) {
+    if (m === 'pl2en') {
+      return HP.free.translate(text, 'pl|en').then(function (en) {
+        return { en: en, pl: text, corrections: [], note_pl: 'Tłumaczenie automatyczne – przy ważnych sprawach warto je jeszcze sprawdzić.' };
+      });
+    }
+    return HP.free.grammar(text, { soft: true }).then(function (g) {
+      return HP.free.translate(g.fixed, 'en|pl').then(function (pl) { return pl; }, function () { return ''; }).then(function (pl) {
+        return { en: g.fixed, pl: pl, corrections: g.corrections, note_pl: g.corrections.length ? '' : 'Nie widzę błędów – brzmi dobrze!' };
+      });
+    });
   }
 
   function offline(m, text) {
@@ -68,6 +82,7 @@
   }
 
   HP.views.voice = function (root) {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     var box = h('div', { class: 'chat' });
     var input = h('input', { type: 'text', placeholder: 'Albo wpisz tutaj…' });
     var live = false, rec = null;
@@ -144,11 +159,11 @@
 
     root.append(
       h('div', { class: 'row between', style: 'margin-bottom:.6rem' }, h('h1', { style: 'margin:0' }, 'Rozmowa głosowa'),
-        h('span', { class: 'badge' }, HP.ai.ready() ? '🤖 AI online' : '📘 tryb podstawowy')),
+        h('span', { class: 'badge' }, HP.ai.ready() ? '🤖 AI' : '🌐 bezpłatnie')),
       seg, box,
-      h('div', { class: 'mic-wrap' }, mic, hint),
+      SR ? h('div', { class: 'mic-wrap' }, mic, hint) : null,
       h('div', { class: 'row' }, input, h('button', { class: 'btn', onclick: sendTyped }, 'Wyślij')),
-      h('p', { class: 'muted small', style: 'margin-top:.8rem' }, 'Rozpoznawanie mowy działa w Chrome i Safari (przez internet). Ocena wymowy opiera się na tym, co usłyszy przeglądarka – to wskazówka, nie egzamin.'));
+      h('p', { class: 'muted small', style: 'margin-top:.8rem' }, SR ? 'Za pierwszym razem przeglądarka zapyta o zgodę na mikrofon – wybierz „Zezwól”. Wynik oceny wymowy to wskazówka, nie egzamin.' : 'Ta przeglądarka nie obsługuje mikrofonu, więc wpisz tekst. Na telefonie spróbuj Chrome (Android) lub Safari (iPhone).'));
     draw();
   };
 })();

@@ -89,7 +89,7 @@
         levelCards(function (k) { s.level = k; HP.save(); HP.toast('Poziom zmieniony'); HP.go('#/settings'); }, s.level),
         h('label', {}, auto, ' Aplikacja sama podpowiada zmianę poziomu na podstawie rozmów')),
       h('div', { class: 'card' }, h('h3', {}, 'Rozmowa z nauczycielem AI'),
-        h('p', { class: 'muted small' }, 'Żeby AI sprawdzało dowolne zdania i rozpoznawało poziom, potrzebny jest klucz API z console.anthropic.com. Klucz zostaje tylko w tej przeglądarce i nigdzie nie jest wysyłany poza Anthropic. Korzystanie jest płatne wg zużycia (przy modelu Haiku to grosze). Bez klucza działa tryb podstawowy.'),
+        h('p', { class: 'muted small' }, 'To jest opcjonalne. Bez klucza aplikacja i tak tłumaczy oraz sprawdza zdania bezpłatnie (przez internet). Klucz API z console.anthropic.com daje dokładniejsze, rozmowne odpowiedzi nauczyciela AI i rozpoznawanie poziomu. Klucz zostaje tylko w tej przeglądarce. Płatność wg zużycia (przy modelu Haiku to grosze).'),
         h('label', {}, 'Klucz API'), key, h('label', {}, 'Model'), model),
       HP.installCard(),
       h('div', { class: 'card' }, h('h3', {}, 'Wygląd i dźwięk'),

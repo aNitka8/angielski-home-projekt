@@ -3,6 +3,11 @@
 Każdy etap ma w Git swój znacznik (tag), więc można wrócić do dowolnego z nich:
 `git checkout v0.2` (a potem `git checkout main`, żeby wrócić do najnowszej wersji).
 
+## v0.9 – Bez klucza, bez ograniczeń
+- Bezpłatny silnik (MyMemory + LanguageTool): tłumaczenie PL↔EN dowolnych zdań i sprawdzanie gramatyki **bez klucza i bez konta**, z wyjaśnieniami po polsku.
+- Działa w zakładkach „Mów” i „Rozmowa”. Klucz AI jest już tylko opcjonalnym ulepszeniem. Bez internetu – tryb podstawowy.
+- Prostsze komunikaty o mikrofonie.
+
 ## v0.8 – Rozmowa głosowa i jasnoszare tło
 - Nowa zakładka „Mów”: **po polsku → angielski** (mówisz po polsku, apka podaje angielskie zdanie, wymowę i sprawdza Twoje powtórzenie) oraz **po angielsku → polski** (poprawki i tłumaczenie po polsku).
 - Działa z mikrofonem albo z wpisanym tekstem; z kluczem AI tłumaczy dowolne zdania, bez klucza – gotowe zwroty z aplikacji.

@@ -38,9 +38,9 @@
 
     root.append(
       h('div', { class: 'row between', style: 'margin-bottom:.6rem' }, h('h1', { style: 'margin:0' }, 'Rozmowa'),
-        h('span', { class: 'badge' }, online ? '🤖 AI online' : '📘 tryb podstawowy')),
+        h('span', { class: 'badge' }, online ? '🤖 AI' : '🌐 bezpłatnie')),
       sel,
-      !online ? h('div', { class: 'notice', style: 'margin-top:.7rem' }, 'Tryb podstawowy poprawia tylko najczęstsze błędy. Aby nauczyciel AI sprawdzał dowolne zdania i sam rozpoznawał Twój poziom, dodaj klucz w ', h('a', { href: '#/settings' }, 'Ustawieniach'), '.') : null,
+      null,
       h('div', { style: 'margin-top:.8rem' }, chatBox),
       h('div', { style: 'height:150px' }));
 
@@ -89,15 +89,31 @@
     }
 
     function offlineReply(text) {
+      busy = true; render();
+      var done = function () { busy = false; };
+      var p = HP.isPolish(text)
+        ? HP.free.translate(text, 'pl|en').then(function (en) {
+            session.log.push({ t: 'help', text: 'Po angielsku powiesz to tak:', phrases: [{ en: en, pl: text }] });
+            if (HP.state.voice) HP.speak(en);
+          }).catch(function () { basicReply(text); })
+        : HP.free.grammar(text, { soft: false }).then(function (g) { afterCheck(text, g.corrections); })
+            .catch(function () { afterCheck(text, HP.check(text)); });
+      return p.then(done, done);
+    }
+
+    function basicReply(text) {
       if (HP.isPolish(text)) {
         var ph = HP.lookup(text);
         session.log.push({ t: 'help', text: ph.length ? 'Możesz to powiedzieć tak:' : 'Nie znalazłem gotowej frazy. Spróbuj prostszymi słowami albo dodaj klucz AI w Ustawieniach, wtedy pomogę przy każdym zdaniu.', phrases: ph });
         return;
       }
-      var items = HP.check(text);
+      afterCheck(text, HP.check(text));
+    }
+
+    function afterCheck(text, items) {
       noteMistakes(items);
       if (items.length) session.log.push({ t: 'corr', items: items });
-      else session.log.push({ t: 'good', tip: '(Tryb podstawowy łapie tylko częste błędy.)' });
+      else session.log.push({ t: 'good', tip: '' });
       session.userTexts.push(text);
       var next;
       if (session.sit) { var i = ++session.turn; next = session.sit.play[i % session.sit.play.length]; session.log.push({ t: 'bot', en: next[0], pl: next[1] }); }
@@ -112,7 +128,7 @@
       input.value = ''; input.style.height = '';
       session.log.push({ t: 'me', text: text });
       HP.state.chats++; HP.addXp(3);
-      if (!online) { offlineReply(text); render(); return; }
+      if (!online) { offlineReply(text).then(render); return; }
       busy = true; render();
       session.hist.push({ role: 'user', content: text });
       HP.ai.ask(session.hist.slice(-14), session.sit).then(function (r) {
@@ -129,7 +145,7 @@
       }).catch(function (e) {
         busy = false; session.hist.pop();
         session.log.push({ t: 'err', text: e.message });
-        offlineReply(text); render();
+        offlineReply(text).then(render);
       });
     }
 
