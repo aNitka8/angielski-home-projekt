@@ -1,0 +1,5 @@
+Link publiczny do aplikacji (aktualizuje się automatycznie po każdej publikacji zmian):
+https://anitka8.github.io/angielski-home-projekt/
+
+Repozytorium na GitHubie:
+https://github.com/aNitka8/angielski-home-projekt

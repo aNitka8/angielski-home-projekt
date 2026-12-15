@@ -3,6 +3,9 @@
 Aplikacja do nauki angielskiego dla Polaków – **Home Projekt Anita Uchnast-Klimczyk**.
 Cały interfejs po polsku; ćwiczysz angielski.
 
+🔗 **Link publiczny (aktualizuje się sam po każdej zmianie):** https://anitka8.github.io/angielski-home-projekt/
+📦 **Repozytorium:** https://github.com/aNitka8/angielski-home-projekt
+
 ## Co potrafi
 - **3 poziomy**: początkujący, średni, zaawansowany (+ test poziomu i automatyczne podpowiedzi zmiany).
 - **13 sytuacji z życia** (sklep, urząd, lekarz, hotel, lotnisko, bank, praca, telefon…): zwroty z dźwiękiem i ćwiczenie dialogów.
