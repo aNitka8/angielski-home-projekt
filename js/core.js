@@ -100,7 +100,7 @@
   };
 
   var TAB = { home: 'home', situations: 'situations', situation: 'situations', practice: 'situations',
-              chat: 'chat', cards: 'cards', quiz: 'cards', progress: 'progress', test: 'progress', settings: 'progress' };
+              chat: 'chat', voice: 'voice', cards: 'cards', quiz: 'cards', progress: 'progress', test: 'progress', settings: 'progress' };
 
   HP.route = function () {
     var parts = (location.hash.replace(/^#\/?/, '') || 'home').split('/');

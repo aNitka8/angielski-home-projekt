@@ -49,6 +49,7 @@
           h('span', { class: 'btn accent' }, 'Start'))),
       h('div', { class: 'shortcuts' },
         shortcut('💬', 'Rozmowa', 'Pisz po angielsku, poprawię po polsku', '#/chat', 'c-teal'),
+        shortcut('🎙️', 'Mów', 'Po polsku → angielski i odwrotnie', '#/voice', 'c-mint'),
         shortcut('🃏', 'Fiszki', due ? due + ' do powtórki' : 'Powtórki słówek', '#/cards', 'c-sun'),
         shortcut('🎯', 'Quiz', '8 szybkich pytań', '#/quiz', 'c-rose'),
         shortcut('🧪', 'Test poziomu', '2 minuty', '#/test', 'c-sky')),

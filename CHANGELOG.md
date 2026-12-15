@@ -3,6 +3,11 @@
 Każdy etap ma w Git swój znacznik (tag), więc można wrócić do dowolnego z nich:
 `git checkout v0.2` (a potem `git checkout main`, żeby wrócić do najnowszej wersji).
 
+## v0.8 – Rozmowa głosowa i jasnoszare tło
+- Nowa zakładka „Mów”: **po polsku → angielski** (mówisz po polsku, apka podaje angielskie zdanie, wymowę i sprawdza Twoje powtórzenie) oraz **po angielsku → polski** (poprawki i tłumaczenie po polsku).
+- Działa z mikrofonem albo z wpisanym tekstem; z kluczem AI tłumaczy dowolne zdania, bez klucza – gotowe zwroty z aplikacji.
+- Tło aplikacji zmienione z beżowego na jasnoszare.
+
 ## v0.7 – Ładniejsze skróty
 - Kolorowe kafelki skrótów (Rozmowa, Fiszki, Quiz, Test poziomu) z ikoną, opisem i strzałką.
 - Miękkie ikony w kafelkach sytuacji.

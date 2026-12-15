@@ -23,9 +23,11 @@
     },
 
     /* history: [{role:'user'|'assistant', content:'...'}] – pierwsza wiadomość musi być od użytkownika */
-    ask: function (history, scenario) {
+    ask: function (history, scenario) { return HP.ai.run(HP.ai.system(scenario), history); },
+
+    run: function (system, history) {
       var body = {
-        model: HP.state.model, max_tokens: 1500, system: HP.ai.system(scenario),
+        model: HP.state.model, max_tokens: 1500, system: system,
         messages: history, output_config: { effort: 'low' }
       };
       function call(b) {
