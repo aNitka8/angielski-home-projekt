@@ -3,6 +3,9 @@
 Każdy etap ma w Git swój znacznik (tag), więc można wrócić do dowolnego z nich:
 `git checkout v0.2` (a potem `git checkout main`, żeby wrócić do najnowszej wersji).
 
+## v0.11.2 – Jednakowy wygląd na każdym urządzeniu
+- Jednorazowe ujednolicenie: na komputerze i telefonie apka otwiera się w tym samym ciemnoszarym motywie (wcześniej „automatyczny” zależał od ustawień urządzenia).
+
 ## v0.11.1 – Ciemniejszy szary jako domyślny
 - Ciemnoszary motyw ciemniejszy niż w v0.11 i ustawiony jako domyślny; pastelowe kafelki lekko przygaszone na ciemnym tle.
 

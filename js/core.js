@@ -15,6 +15,8 @@
   function load() { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } }
   HP.state = Object.assign(JSON.parse(JSON.stringify(DEF)), load());
   if (HP.state.theme === 'black') HP.state.theme = 'graphite';
+  /* Jednorazowo ujednolić wygląd na wszystkich urządzeniach (potem wybór użytkownika jest zapamiętany) */
+  if (HP.state.themeMig !== 3) { HP.state.theme = 'graphite'; HP.state.themeMig = 3; try { localStorage.setItem(KEY, JSON.stringify(HP.state)); } catch (e) {} }
   HP.save = function () { try { localStorage.setItem(KEY, JSON.stringify(HP.state)); } catch (e) { /* tryb prywatny */ } };
   HP.reset = function () { try { localStorage.removeItem(KEY); } catch (e) {} HP.state = JSON.parse(JSON.stringify(DEF)); };
 
