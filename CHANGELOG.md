@@ -3,6 +3,9 @@
 Każdy etap ma w Git swój znacznik (tag), więc można wrócić do dowolnego z nich:
 `git checkout v0.2` (a potem `git checkout main`, żeby wrócić do najnowszej wersji).
 
+## v0.9.1 – Wszystkie sytuacje na Start
+- Małe kafelki: wszystkie 13 sytuacji widać naraz na ekranie Start.
+
 ## v0.9 – Bez klucza, bez ograniczeń
 - Bezpłatny silnik (MyMemory + LanguageTool): tłumaczenie PL↔EN dowolnych zdań i sprawdzanie gramatyki **bez klucza i bez konta**, z wyjaśnieniami po polsku.
 - Działa w zakładkach „Mów” i „Rozmowa”. Klucz AI jest już tylko opcjonalnym ulepszeniem. Bez internetu – tryb podstawowy.

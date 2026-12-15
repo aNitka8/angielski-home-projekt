@@ -256,3 +256,11 @@ label { font-weight: 700; display: block; margin: .8rem 0 .3rem; }
 .c-mint { background: linear-gradient(145deg, #3ccf91, #14895a); }
 .score { font-size: 1.6rem; font-weight: 800; }
 .shortcut:last-child:nth-child(odd) { grid-column: 1 / -1; min-height: 110px; }
+
+/* Małe kafelki sytuacji na ekranie Start */
+.mini-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: .55rem; }
+.mini-grid .tile { padding: .6rem .3rem .55rem; border-radius: 14px; }
+.mini-grid .tile .big { margin-bottom: .2rem; }
+.mini-grid .tile .bubble-ic { width: 40px; height: 40px; border-radius: 13px; font-size: 1.35rem; }
+.mini-grid .tile b { font-size: .76rem; line-height: 1.2; font-weight: 700; min-height: 2.1em; display: flex; align-items: center; justify-content: center; }
+.mini-grid .tile .tick { top: .2rem; right: .4rem; font-size: .8rem; }

@@ -53,9 +53,8 @@
         shortcut('🃏', 'Fiszki', due ? due + ' do powtórki' : 'Powtórki słówek', '#/cards', 'c-sun'),
         shortcut('🎯', 'Quiz', '8 szybkich pytań', '#/quiz', 'c-rose'),
         shortcut('🧪', 'Test poziomu', '2 minuty', '#/test', 'c-sky')),
-      h('h2', { style: 'margin-top:1.2rem' }, 'Sytuacje na dziś'),
-      h('div', { class: 'grid' }, HP.shuffle(S).slice(0, 4).map(function (x) { return tile(x.icon, x.title, '#/situation/' + x.id, s.done[x.id]); })),
-      h('p', {}, h('a', { class: 'btn ghost block', href: '#/situations' }, 'Zobacz wszystkie sytuacje →')),
+      h('h2', { style: 'margin-top:1.2rem' }, 'Wszystkie sytuacje'),
+      h('div', { class: 'mini-grid' }, S.map(function (x) { return tile(x.icon, x.title, '#/situation/' + x.id, s.done[x.id]); })),
       h('p', { class: 'foot' }, 'Home Projekt Anita Uchnast-Klimczyk'));
   };
 
