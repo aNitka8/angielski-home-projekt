@@ -39,8 +39,8 @@
     var rk = HP.rank(s.xp);
     HP.put(root,
       h('div', { class: 'hero' },
-        h('h1', {}, 'Cześć! Uczymy się?'),
-        h('p', {}, s.streak > 1 ? 'Świetnie – uczysz się już ' + s.streak + ' dni z rzędu!' : 'Kilka minut dziennie robi dużą różnicę.'),
+        h('h1', {}, 'Mów po angielsku!'),
+        h('p', {}, 'Błędy są w porządku. Na nich się uczymy.'),
         h('div', { class: 'stats' }, stat('flame', s.streak, 'dni z rzędu'), stat('star', s.xp, 'punktów'), stat('circle-check', doneN, 'sytuacji')),
         h('div', { class: 'rank' },
           h('div', { class: 'row between small' }, h('span', {}, h('b', {}, rk.name)), h('span', {}, rk.next ? 'jeszcze ' + rk.need + ' pkt do: ' + rk.next : 'najwyższa ranga!')),

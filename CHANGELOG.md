@@ -101,3 +101,6 @@ Każdy etap ma w Git swój znacznik (tag), więc można wrócić do dowolnego z 
 ## v0.15.4
 - Większe logo Home PROJEKT, English w jednym kolorze (koralowy).
 - Naprawione nakładanie się przycisku tła i plakietki poziomu na telefonie.
+
+## v0.15.5
+- Nagłówek startu: „Mów po angielsku!” i „Błędy są w porządku. Na nich się uczymy.”
