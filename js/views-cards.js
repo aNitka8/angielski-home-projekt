@@ -15,14 +15,14 @@
     var learned = deck.filter(function (x) { return st[x.id] && st[x.id].box >= 4; }).length;
 
     if (!queue.length) {
-      root.append(h('h1', {}, 'Fiszki'),
+      HP.put(root, h('h1', {}, 'Fiszki'),
         h('div', { class: 'hero' }, h('h2', {}, '🎉 Na dziś wszystko powtórzone!'), h('p', {}, 'Wróć jutro – kolejne fiszki będą na Ciebie czekać.')),
         h('a', { class: 'btn block', href: '#/quiz' }, '🎯 Zrób szybki quiz'));
       return;
     }
     var i = 0, shown = false;
     var box = h('div');
-    root.append(h('h1', {}, 'Fiszki'),
+    HP.put(root, h('h1', {}, 'Fiszki'),
       h('p', { class: 'muted small' }, 'Nowych: ' + fresh.length + ' · do powtórki: ' + due.length + ' · opanowane: ' + learned + ' z ' + deck.length), box);
 
     function draw() {
@@ -70,7 +70,7 @@
     });
     var i = 0, score = 0;
     var box = h('div');
-    root.append(h('h1', {}, 'Szybki quiz'), box);
+    HP.put(root, h('h1', {}, 'Szybki quiz'), box);
 
     function draw() {
       box.innerHTML = '';

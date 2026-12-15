@@ -21,7 +21,7 @@
   HP.views.test = function (root) {
     var i = 0, score = 0;
     var box = h('div');
-    root.append(h('h1', {}, 'Test poziomu'), h('p', { class: 'muted' }, '12 krótkich pytań, od łatwych do trudnych. Nie przejmuj się błędami – to tylko wskazówka.'), box);
+    HP.put(root, h('h1', {}, 'Test poziomu'), h('p', { class: 'muted' }, '12 krótkich pytań, od łatwych do trudnych. Nie przejmuj się błędami – to tylko wskazówka.'), box);
     function draw() {
       box.innerHTML = '';
       if (i >= QS.length) {
@@ -58,7 +58,7 @@
     var mist = Object.keys(s.mist).sort(function (a, b) { return s.mist[b] - s.mist[a]; }).slice(0, 5);
     var cef = s.est.length ? s.est[s.est.length - 1] : null;
     var L = HP.levels[s.level];
-    root.append(
+    HP.put(root, 
       h('h1', {}, 'Twoje postępy'),
       h('div', { class: 'hero' }, h('div', { class: 'stats', style: 'margin:0' },
         h('div', { class: 'stat' }, h('b', {}, '🔥 ' + s.streak), 'dni z rzędu'),

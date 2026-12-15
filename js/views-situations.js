@@ -4,7 +4,7 @@
   var HP = window.HP, h = HP.h;
 
   HP.views.situations = function (root) {
-    root.append(
+    HP.put(root, 
       h('h1', {}, 'Wybierz sytuację'),
       h('p', { class: 'muted' }, 'Każda sytuacja ma zwroty, dźwięk i ćwiczenie rozmowy. Zielona ramka = ukończona.'),
       h('div', { class: 'grid' }, HP.data.situations.map(function (s) {
@@ -35,7 +35,7 @@
     } }, 'Pokaż wszystkie poziomy');
     draw();
 
-    root.append(
+    HP.put(root, 
       h('a', { href: '#/situations', class: 'muted small' }, '← wszystkie sytuacje'),
       h('h1', {}, s.icon + ' ' + s.title),
       h('p', { class: 'muted' }, s.desc + ' Kliknij 🔊, aby usłyszeć wymowę.'),
@@ -51,7 +51,7 @@
     if (!s) { HP.go('#/situations'); return; }
     var i = 0, good = 0;
     var box = h('div');
-    root.append(h('a', { href: '#/situation/' + s.id, class: 'muted small' }, '← ' + s.title), box);
+    HP.put(root, h('a', { href: '#/situation/' + s.id, class: 'muted small' }, '← ' + s.title), box);
 
     function step() {
       box.innerHTML = '';

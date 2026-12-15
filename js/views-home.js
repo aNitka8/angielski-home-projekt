@@ -13,7 +13,7 @@
   }
 
   HP.views.start = function (root) {
-    root.append(
+    HP.put(root, 
       h('div', { class: 'hero' },
         h('h1', {}, 'Witaj w ', h('span', { class: 'accent' }, 'Home Projekt English'), ' 👋'),
         h('p', {}, 'Nauczysz się angielskiego w prosty sposób – w sytuacjach z życia: w sklepie, w urzędzie, u lekarza, w podróży. Wszystko po polsku.')),
@@ -34,7 +34,7 @@
     var lesson = S[Math.floor(Date.now() / 864e5) % S.length];
     var due = dueCount();
     var doneN = Object.keys(s.done).length;
-    root.append(
+    HP.put(root, 
       h('div', { class: 'hero' },
         h('h1', {}, 'Cześć! Uczymy się? ', h('span', { class: 'accent' }, '✨')),
         h('p', {}, s.streak > 1 ? 'Świetnie – uczysz się już ' + s.streak + ' dni z rzędu!' : 'Kilka minut dziennie robi dużą różnicę.'),
@@ -82,7 +82,7 @@
     theme.value = s.theme;
     var auto = h('input', { type: 'checkbox' }); auto.checked = s.auto;
     var voice = h('input', { type: 'checkbox' }); voice.checked = s.voice;
-    root.append(
+    HP.put(root, 
       h('h1', {}, 'Ustawienia'),
       h('div', { class: 'card' }, h('h3', {}, 'Twój poziom'),
         levelCards(function (k) { s.level = k; HP.save(); HP.toast('Poziom zmieniony'); HP.go('#/settings'); }, s.level),

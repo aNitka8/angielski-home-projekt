@@ -157,7 +157,7 @@
     function sendTyped() { var t = input.value.trim(); if (t) { input.value = ''; handle(t); } }
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') sendTyped(); });
 
-    root.append(
+    HP.put(root, 
       h('div', { class: 'row between', style: 'margin-bottom:.6rem' }, h('h1', { style: 'margin:0' }, 'Rozmowa głosowa'),
         h('span', { class: 'badge' }, HP.ai.ready() ? '🤖 AI' : '🌐 bezpłatnie')),
       seg, box,

@@ -36,11 +36,10 @@
       HP.data.situations.map(function (s) { return h('option', { value: s.id }, s.icon + ' ' + s.title); }));
     sel.value = session.sit ? session.sit.id : '';
 
-    root.append(
+    HP.put(root, 
       h('div', { class: 'row between', style: 'margin-bottom:.6rem' }, h('h1', { style: 'margin:0' }, 'Rozmowa'),
         h('span', { class: 'badge' }, online ? '🤖 AI' : '🌐 bezpłatnie')),
       sel,
-      null,
       h('div', { style: 'margin-top:.8rem' }, chatBox),
       h('div', { style: 'height:150px' }));
 

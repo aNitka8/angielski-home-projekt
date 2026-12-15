@@ -62,6 +62,8 @@
     if (Array.isArray(c)) c.forEach(function (x) { add(el, x); });
     else el.appendChild(c.nodeType ? c : document.createTextNode(String(c)));
   }
+  /* Dodaje elementy do strony; puste wartości (null) są pomijane */
+  HP.put = function (el) { for (var i = 1; i < arguments.length; i++) add(el, arguments[i]); return el; };
   HP.shuffle = function (a) {
     a = a.slice();
     for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
