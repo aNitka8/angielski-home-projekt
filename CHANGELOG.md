@@ -3,6 +3,10 @@
 Każdy etap ma w Git swój znacznik (tag), więc można wrócić do dowolnego z nich:
 `git checkout v0.2` (a potem `git checkout main`, żeby wrócić do najnowszej wersji).
 
+## v0.11 – Pastelowe kafelki, jaśniejszy szary
+- Kafelki skrótów (Rozmowa, Mów, Fiszki, Quiz, Test poziomu) w pastelowych kolorach.
+- Ciemny motyw jaśniejszy i spokojniejszy (ciemnoszary); czarny usunięty.
+
 ## v0.10.1 – Czytelność ciemnych tłów i poprawka
 - Łagodniejsze kolory w ciemnych motywach (miękki tekst, przygaszone kafelki) – mniej drażniące dla oczu.
 - Poprawka: zniknął przypadkowy napis „null” na ekranie Rozmowa (i w kilku innych miejscach).
