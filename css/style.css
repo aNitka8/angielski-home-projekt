@@ -57,7 +57,7 @@ p { margin: 0 0 .8rem; }
   position: sticky; top: 0; z-index: 10;
   display: flex; align-items: center; justify-content: space-between;
   padding: .6rem 1rem;
-  background: #111c19; color: #fff;
+  background: var(--top, #111c19); color: #fff;
 }
 .logo { display: flex; align-items: baseline; gap: .35rem; text-decoration: none; color: #fff; }
 .logo .home { font-family: "Caveat", "Segoe Script", "Brush Script MT", cursive; font-size: 1.7rem; color: var(--accent); }
@@ -188,7 +188,7 @@ main { max-width: 760px; margin: 0 auto; padding: 1rem 1rem 6.5rem; }
 .suggest { display: flex; gap: .5rem; overflow-x: auto; padding-bottom: .4rem; }
 .suggest button { flex: none; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: .35rem .8rem; cursor: pointer; font-size: .88rem; }
 .notice { background: #fff4cc; color: #3a2d00; border-radius: 12px; padding: .7rem .9rem; margin-bottom: .8rem; }
-[data-theme="dark"] .notice { background: #3a3210; color: #f6e7a3; }
+[data-theme="dark"] .notice, [data-theme="graphite"] .notice, [data-theme="black"] .notice { background: #3a3210; color: #f6e7a3; }
 .typing::after { content: "…"; animation: blink 1s infinite; }
 @keyframes blink { 50% { opacity: .2; } }
 
@@ -264,3 +264,13 @@ label { font-weight: 700; display: block; margin: .8rem 0 .3rem; }
 .mini-grid .tile .bubble-ic { width: 40px; height: 40px; border-radius: 13px; font-size: 1.35rem; }
 .mini-grid .tile b { font-size: .76rem; line-height: 1.2; font-weight: 700; min-height: 2.1em; display: flex; align-items: center; justify-content: center; }
 .mini-grid .tile .tick { top: .2rem; right: .4rem; font-size: .8rem; }
+
+/* Ciemne motywy: grafitowy (ciemnoszary) i czarny */
+[data-theme="graphite"], [data-theme="black"] {
+  --primary: #4cc3d3; --primary-ink: #04252a; --ok: #55d08a; --ok-bg: #1b3a2b; --bad: #ff8b7d; --bad-bg: #432522;
+  --text: #eef0f2; --muted: #a9b0b7;
+}
+[data-theme="graphite"] { --bg: #26292d; --surface: #31353a; --surface2: #3c4147; --line: #464c53; --top: #1b1d20; --shadow: 0 2px 12px rgba(0,0,0,.35); }
+[data-theme="black"] { --bg: #000; --surface: #121214; --surface2: #1e1f22; --line: #2b2c30; --top: #000; --shadow: 0 2px 12px rgba(0,0,0,.6); }
+[data-theme="dark"] { --top: #0b1411; }
+.theme-btn { background: rgba(255,255,255,.14); color: #fff; border: 0; border-radius: 999px; width: 38px; height: 34px; font-size: 1.05rem; cursor: pointer; margin-right: .4rem; }

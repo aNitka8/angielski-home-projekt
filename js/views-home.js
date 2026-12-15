@@ -78,7 +78,7 @@
       h('option', { value: 'claude-haiku-5-5' }, 'Haiku 5.5 – szybki i najtańszy (polecany)'),
       h('option', { value: 'claude-sonnet-5-5' }, 'Sonnet 5.5 – dokładniejszy, droższy'));
     model.value = s.model;
-    var theme = h('select', {}, h('option', { value: 'auto' }, 'Automatycznie'), h('option', { value: 'light' }, 'Jasny'), h('option', { value: 'dark' }, 'Ciemny'));
+    var theme = h('select', {}, HP.themes.map(function (t) { return h('option', { value: t[0] }, t[1]); }));
     theme.value = s.theme;
     var auto = h('input', { type: 'checkbox' }); auto.checked = s.auto;
     var voice = h('input', { type: 'checkbox' }); voice.checked = s.voice;
@@ -92,7 +92,7 @@
         h('label', {}, 'Klucz API'), key, h('label', {}, 'Model'), model),
       HP.installCard(),
       h('div', { class: 'card' }, h('h3', {}, 'Wygląd i dźwięk'),
-        h('label', {}, 'Motyw'), theme,
+        h('label', {}, 'Kolor tła (przycisk 🌓 u góry też go zmienia)'), theme,
         h('label', {}, voice, ' Odczytuj angielskie zdania na głos')),
       h('button', { class: 'btn block', onclick: function () {
         s.key = key.value.trim(); s.model = model.value; s.theme = theme.value; s.auto = auto.checked; s.voice = voice.checked;

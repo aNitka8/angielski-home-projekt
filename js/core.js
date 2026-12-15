@@ -93,10 +93,20 @@
   HP.go = function (hash) { if (location.hash === hash) HP.route(); else location.hash = hash; };
 
   /* Motyw jasny / ciemny */
+  HP.themes = [['light', 'Jasnoszary'], ['graphite', 'Ciemnoszary (grafit)'], ['black', 'Czarny'], ['dark', 'Ciemna zieleń'], ['auto', 'Automatycznie']];
   HP.applyTheme = function () {
     var t = HP.state.theme;
-    if (t === 'auto') t = (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+    if (t === 'auto') t = (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'graphite' : 'light';
     document.documentElement.setAttribute('data-theme', t);
+    var m = document.querySelector('meta[name=theme-color]');
+    if (m) m.setAttribute('content', { light: '#111c19', graphite: '#1b1d20', black: '#000000', dark: '#0b1411' }[t] || '#111c19');
+  };
+  HP.nextTheme = function () {
+    var order = ['light', 'graphite', 'black', 'dark'];
+    var cur = HP.state.theme === 'auto' ? 'light' : HP.state.theme;
+    HP.state.theme = order[(order.indexOf(cur) + 1) % order.length];
+    HP.save(); HP.applyTheme();
+    HP.toast('Motyw: ' + HP.themes.filter(function (x) { return x[0] === HP.state.theme; })[0][1]);
   };
 
   var TAB = { home: 'home', situations: 'situations', situation: 'situations', practice: 'situations',
@@ -145,6 +155,7 @@
 
   HP.init = function () {
     HP.applyTheme();
+    var tb = document.getElementById('themeBtn'); if (tb) tb.addEventListener('click', HP.nextTheme);
     window.addEventListener('hashchange', HP.route);
     if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', HP.applyTheme);
     if ('speechSynthesis' in window) window.speechSynthesis.getVoices();

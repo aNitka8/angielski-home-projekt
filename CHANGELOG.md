@@ -3,6 +3,10 @@
 Każdy etap ma w Git swój znacznik (tag), więc można wrócić do dowolnego z nich:
 `git checkout v0.2` (a potem `git checkout main`, żeby wrócić do najnowszej wersji).
 
+## v0.10 – Kolory tła
+- Cztery tła do wyboru: jasnoszare, ciemnoszare (grafit), czarne i ciemna zieleń + automatyczne.
+- Przycisk 🌓 u góry zmienia tło jednym dotknięciem; wybór zapamiętuje się.
+
 ## v0.9.1 – Wszystkie sytuacje na Start
 - Małe kafelki: wszystkie 13 sytuacji widać naraz na ekranie Start.
 
