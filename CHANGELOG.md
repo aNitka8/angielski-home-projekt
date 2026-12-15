@@ -81,3 +81,8 @@ Każdy etap ma w Git swój znacznik (tag), więc można wrócić do dowolnego z 
 ## v0.14 – Okrągłe, kolorowe ikony sytuacji
 - Ikony sytuacji w okrągłych pastelowych kółkach (jasny motyw) i nasyconych, stonowanych (ciemnoszary).
 - Neutralne kafelki z cienką obwódką w kolorze sytuacji.
+
+## v0.15 – Żółty przycisk tła, nowe tła, jasna karta powitalna
+- Przycisk zmiany tła: żółty, okrągły, dobrze widoczny.
+- Nowe pastelowe tła: turkusowe, lawendowe, piaskowe (obok jasnoszarego, ciemnoszarego i zielonego).
+- Karta „Cześć! Uczymy się” w pastelowym kolorze tła; ikony ognia, gwiazdki i ptaszka kolorowe.

@@ -99,16 +99,16 @@
   HP.go = function (hash) { if (location.hash === hash) HP.route(); else location.hash = hash; };
 
   /* Motyw jasny / ciemny */
-  HP.themes = [['light', 'Jasnoszary'], ['graphite', 'Ciemnoszary'], ['dark', 'Ciemna zieleń'], ['auto', 'Automatycznie']];
+  HP.themes = [['light', 'Jasnoszary'], ['turkus', 'Turkusowy pastel'], ['lawenda', 'Lawendowy pastel'], ['piasek', 'Piaskowy pastel'], ['graphite', 'Ciemnoszary'], ['dark', 'Ciemna zieleń'], ['auto', 'Automatycznie']];
   HP.applyTheme = function () {
     var t = HP.state.theme;
     if (t === 'auto') t = (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'graphite' : 'light';
     document.documentElement.setAttribute('data-theme', t);
     var m = document.querySelector('meta[name=theme-color]');
-    if (m) m.setAttribute('content', { light: '#111c19', graphite: '#212427', dark: '#0b1411' }[t] || '#111c19');
+    if (m) m.setAttribute('content', { light: '#111c19', turkus: '#111c19', lawenda: '#111c19', piasek: '#111c19', graphite: '#212427', dark: '#0b1411' }[t] || '#111c19');
   };
   HP.nextTheme = function () {
-    var order = ['light', 'graphite', 'dark'];
+    var order = ['light', 'turkus', 'lawenda', 'piasek', 'graphite', 'dark'];
     var cur = HP.state.theme === 'auto' ? 'light' : HP.state.theme;
     HP.state.theme = order[(order.indexOf(cur) + 1) % order.length];
     HP.save(); HP.applyTheme();
