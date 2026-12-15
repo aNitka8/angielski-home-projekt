@@ -97,3 +97,7 @@ Każdy etap ma w Git swój znacznik (tag), więc można wrócić do dowolnego z 
 ## v0.15.3
 - Karta „Cześć! Uczymy się” zawsze w firmowym turkusie, w każdym tle.
 - Nazwa rangi (Nowicjusz…) jako żółta plakietka.
+
+## v0.15.4
+- Większe logo Home PROJEKT, English w jednym kolorze (koralowy).
+- Naprawione nakładanie się przycisku tła i plakietki poziomu na telefonie.
