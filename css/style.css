@@ -457,3 +457,20 @@ label { font-weight: 700; display: block; margin: .8rem 0 .3rem; }
   background: linear-gradient(90deg, #5f9bff 0%, #8fbcff 30%, #ffffff 50%, #ff7a7f 70%, #ff4d55 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
 }
+
+/* v0.15.3: karta powitalna ZAWSZE w firmowym turkusie (każde tło), tak jak na początku */
+.hero, [data-theme] .hero {
+  background: linear-gradient(135deg, #0e6f7c, #0b4f58); color: #fff; filter: none; box-shadow: var(--shadow);
+}
+.hero .stat, [data-theme] .hero .stat { background: rgba(255,255,255,.14); color: #fff; }
+.hero .rank-bar, [data-theme] .hero .rank-bar { background: rgba(255,255,255,.22); }
+.stat:nth-child(1) b svg, [data-theme] .stat:nth-child(1) b svg { color: #ff9a3c; fill: rgba(255,154,60,.3); }
+.stat:nth-child(2) b svg, [data-theme] .stat:nth-child(2) b svg { color: #ffd23f; fill: rgba(255,210,63,.4); }
+.stat:nth-child(3) b svg, [data-theme] .stat:nth-child(3) b svg { color: #5fe0a0; }
+.hero .accent, [data-theme] .hero .accent { color: var(--accent); }
+/* Nazwa rangi (np. Nowicjusz) – żółta plakietka */
+.hero .rank b {
+  display: inline-block; background: #f2b705; color: #231a00; padding: .1rem .7rem;
+  border-radius: 999px; font-weight: 800; letter-spacing: .02em;
+}
+.hero .rank span { color: #bff3ee; }

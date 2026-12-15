@@ -9,3 +9,5 @@ Właścicielka: Anita (nietechniczna, po polsku, prosto). Rób sama, nie każ je
 - Gdy dodajesz nowy plik .js: dopisz go do `index.html` i do listy FILES w `sw.js`, podbij wersję CACHE w `sw.js`.
 - Nigdy nie commituj kluczy API. Commity z adresem noreply (ustawiony lokalnie).
 - Pracuj w tym folderze, nie w Antigravity.
+
+- Kolor firmowy: turkus karty powitalnej (#0e6f7c -> #0b4f58) ma zostać taki sam w KAŻDYM tle. Nie zmieniać.

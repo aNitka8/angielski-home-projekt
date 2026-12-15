@@ -93,3 +93,7 @@ Każdy etap ma w Git swój znacznik (tag), więc można wrócić do dowolnego z 
 
 ## v0.15.2
 - Napis English w nagłówku w barwach flagi brytyjskiej.
+
+## v0.15.3
+- Karta „Cześć! Uczymy się” zawsze w firmowym turkusie, w każdym tle.
+- Nazwa rangi (Nowicjusz…) jako żółta plakietka.
