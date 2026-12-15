@@ -9,7 +9,7 @@
     auto: true,           // czy aplikacja sama podpowiada zmianę poziomu
     xp: 0, streak: 0, last: '', days: {},
     cards: {}, done: {}, est: [], mist: {}, chats: 0,
-    key: '', model: 'claude-haiku-5-5', voice: true, theme: 'auto'
+    key: '', model: 'claude-haiku-5-5', voice: true, theme: 'graphite'
   };
 
   function load() { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } }
@@ -102,7 +102,7 @@
     if (t === 'auto') t = (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'graphite' : 'light';
     document.documentElement.setAttribute('data-theme', t);
     var m = document.querySelector('meta[name=theme-color]');
-    if (m) m.setAttribute('content', { light: '#111c19', graphite: '#2d3136', dark: '#0b1411' }[t] || '#111c19');
+    if (m) m.setAttribute('content', { light: '#111c19', graphite: '#212427', dark: '#0b1411' }[t] || '#111c19');
   };
   HP.nextTheme = function () {
     var order = ['light', 'graphite', 'dark'];

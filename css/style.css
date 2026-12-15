@@ -271,7 +271,7 @@ label { font-weight: 700; display: block; margin: .8rem 0 .3rem; }
   --primary: #4cc3d3; --primary-ink: #04252a; --ok: #55d08a; --ok-bg: #1b3a2b; --bad: #ff8b7d; --bad-bg: #432522;
   --text: #eaedf0; --muted: #bcc3ca;
 }
-[data-theme="graphite"] { --bg: #3a3f45; --surface: #464c53; --surface2: #525961; --line: #5c636b; --top: #2d3136; --shadow: 0 2px 10px rgba(0,0,0,.25); }
+[data-theme="graphite"] { --bg: #2d3135; --surface: #383d43; --surface2: #444a51; --line: #50575e; --top: #212427; --shadow: 0 2px 10px rgba(0,0,0,.25); }
 [data-theme="dark"] { --top: #0b1411; }
 .theme-btn { background: rgba(255,255,255,.14); color: #fff; border: 0; border-radius: 999px; width: 38px; height: 34px; font-size: 1.05rem; cursor: pointer; margin-right: .4rem; }
 
@@ -280,3 +280,6 @@ label { font-weight: 700; display: block; margin: .8rem 0 .3rem; }
 [data-theme="graphite"] .btn.accent, [data-theme="dark"] .btn.accent { background: #e2ae16; }
 [data-theme="graphite"] .tabs a.on { color: #6fd0dd; }
 .sc-s { padding-right: 2.8rem; }
+
+/* W ciemnym motywie pastelowe kafelki są lekko przygaszone */
+[data-theme="graphite"] .shortcut { filter: brightness(.9) saturate(.9); box-shadow: none; }

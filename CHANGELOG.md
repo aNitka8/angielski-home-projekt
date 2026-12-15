@@ -3,6 +3,9 @@
 Każdy etap ma w Git swój znacznik (tag), więc można wrócić do dowolnego z nich:
 `git checkout v0.2` (a potem `git checkout main`, żeby wrócić do najnowszej wersji).
 
+## v0.11.1 – Ciemniejszy szary jako domyślny
+- Ciemnoszary motyw ciemniejszy niż w v0.11 i ustawiony jako domyślny; pastelowe kafelki lekko przygaszone na ciemnym tle.
+
 ## v0.11 – Pastelowe kafelki, jaśniejszy szary
 - Kafelki skrótów (Rozmowa, Mów, Fiszki, Quiz, Test poziomu) w pastelowych kolorach.
 - Ciemny motyw jaśniejszy i spokojniejszy (ciemnoszary); czarny usunięty.
