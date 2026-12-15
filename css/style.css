@@ -450,3 +450,10 @@ label { font-weight: 700; display: block; margin: .8rem 0 .3rem; }
 #levelChip svg { color: #06302f; }
 .theme-btn { background: #f2b705; color: #231a00; border-color: #ffd54a; box-shadow: 0 0 0 3px rgba(242,183,5,.3); }
 .theme-btn:hover { background: #ffd54a; }
+
+/* v0.15.2: napis English w barwach flagi brytyjskiej (niebieski – biały – czerwony) */
+.logo .en {
+  opacity: 1; font-weight: 800; font-size: .95rem; letter-spacing: .04em;
+  background: linear-gradient(90deg, #5f9bff 0%, #8fbcff 30%, #ffffff 50%, #ff7a7f 70%, #ff4d55 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+}

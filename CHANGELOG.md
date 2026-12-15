@@ -90,3 +90,6 @@ Każdy etap ma w Git swój znacznik (tag), więc można wrócić do dowolnego z 
 ## v0.15.1
 - Żółty przycisk tła wypełniony (bardziej widoczny), turkusowa plakietka poziomu w nagłówku.
 - Apka zawsze pobiera świeże pliki (no-cache); numer wersji widać na dole ekranu Start.
+
+## v0.15.2
+- Napis English w nagłówku w barwach flagi brytyjskiej.
