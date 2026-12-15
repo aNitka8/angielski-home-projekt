@@ -57,7 +57,7 @@
         shortcut('flask-conical', 'Test poziomu', '2 minuty', '#/test', 'c-sky')),
       h('h2', { style: 'margin-top:1.2rem' }, 'Wszystkie sytuacje'),
       h('div', { class: 'mini-grid' }, S.map(function (x) { return tile(HP.icon(x.ico, 24), x.title, '#/situation/' + x.id, s.done[x.id], HP.sitHue(x.id)); })),
-      h('p', { class: 'foot' }, 'Home Projekt Anita Uchnast-Klimczyk'));
+      h('p', { class: 'foot' }, 'Home Projekt Anita Uchnast-Klimczyk · wersja ' + (HP.version || '')));
   };
 
   function shortcut(ico, title, sub, href, cls) {

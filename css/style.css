@@ -442,3 +442,11 @@ label { font-weight: 700; display: block; margin: .8rem 0 .3rem; }
 .hero .rank-bar { background: rgba(11,61,68,.16); }
 [data-theme="lawenda"] .hero .rank-bar, [data-theme="piasek"] .hero .rank-bar { background: rgba(0,0,0,.12); }
 [data-theme="graphite"] .hero .rank-bar, [data-theme="dark"] .hero .rank-bar { background: rgba(255,255,255,.22); }
+
+/* v0.15.1: plakietka poziomu w nagłówku – turkusowa, wyraźna */
+#levelChip {
+  background: #2fc4b8; color: #06302f; border: 2px solid #7fe6dc; font-weight: 800;
+}
+#levelChip svg { color: #06302f; }
+.theme-btn { background: #f2b705; color: #231a00; border-color: #ffd54a; box-shadow: 0 0 0 3px rgba(242,183,5,.3); }
+.theme-btn:hover { background: #ffd54a; }

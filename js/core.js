@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var KEY = 'hp-english-v1';
-  var HP = window.HP = { views: {}, data: {}, version: '0.5.0' };
+  var HP = window.HP = { views: {}, data: {}, version: '0.15.1' };
 
   var DEF = {
     level: null,          // 'p' początkujący, 's' średni, 'z' zaawansowany

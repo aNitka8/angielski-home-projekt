@@ -86,3 +86,7 @@ Każdy etap ma w Git swój znacznik (tag), więc można wrócić do dowolnego z 
 - Przycisk zmiany tła: żółty, okrągły, dobrze widoczny.
 - Nowe pastelowe tła: turkusowe, lawendowe, piaskowe (obok jasnoszarego, ciemnoszarego i zielonego).
 - Karta „Cześć! Uczymy się” w pastelowym kolorze tła; ikony ognia, gwiazdki i ptaszka kolorowe.
+
+## v0.15.1
+- Żółty przycisk tła wypełniony (bardziej widoczny), turkusowa plakietka poziomu w nagłówku.
+- Apka zawsze pobiera świeże pliki (no-cache); numer wersji widać na dole ekranu Start.
