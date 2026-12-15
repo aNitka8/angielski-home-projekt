@@ -77,3 +77,7 @@ Każdy etap ma w Git swój znacznik (tag), więc można wrócić do dowolnego z 
 - Wygląd w barwach Home Projekt (ciemna zieleń, żółć, turkus), jasny i ciemny motyw.
 - Wybór poziomu: początkujący, średni, zaawansowany. Ekran główny z serią dni i lekcją dnia.
 - Zapis postępów w przeglądarce.
+
+## v0.14 – Okrągłe, kolorowe ikony sytuacji
+- Ikony sytuacji w okrągłych pastelowych kółkach (jasny motyw) i nasyconych, stonowanych (ciemnoszary).
+- Neutralne kafelki z cienką obwódką w kolorze sytuacji.
