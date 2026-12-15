@@ -4,6 +4,14 @@
   var HP = window.HP, h = HP.h;
   var session = null; // zostaje w pamięci, gdy przełączasz zakładki
 
+  /* Przełącznik Piszę / Mówię – wspólny dla obu trybów rozmowy */
+  HP.modeSwitch = function (active) {
+    return h('div', { class: 'seg' },
+      h('a', { class: 'seg-b' + (active === 'write' ? ' on' : ''), href: '#/chat' }, HP.icon('pencil', 18), 'Piszę'),
+      h('a', { class: 'seg-b' + (active === 'speak' ? ' on' : ''), href: '#/voice' }, HP.icon('mic', 18), 'Mówię'));
+  };
+  function setIco(el, name, size) { el.innerHTML = ''; el.appendChild(HP.icon(name, size || 20)); }
+
   var FREE_Q = {
     p: ["Hello! What is your name?", "Where do you live?", "Do you like coffee or tea?", "What do you do?", "What did you eat today?", "Do you have a family?"],
     s: ["Hi! How was your day?", "What do you usually do at the weekend?", "Tell me about your job.", "Where would you like to travel and why?", "What was the last film you watched?", "What are your plans for next week?"],
@@ -13,7 +21,7 @@
   function newSession(sitId) {
     var sit = sitId ? HP.sit(sitId) : null;
     var first = sit ? sit.play[0][0] : FREE_Q[HP.state.level][0];
-    var intro = sit ? 'Ćwiczymy sytuację: ' + sit.title + '. Odpowiadaj po angielsku – ja poprawię błędy po polsku. 🙂' :
+    var intro = sit ? 'Ćwiczymy sytuację: ' + sit.title + '. Odpowiadaj po angielsku – ja poprawię błędy po polsku.' :
       'Pogadajmy po angielsku! Pisz własnymi słowami. Jeśli nie wiesz, jak coś powiedzieć, napisz po polsku: „Jak powiedzieć …?”';
     return {
       sit: sit, log: [{ t: 'note', text: intro }, { t: 'bot', en: first, pl: sit ? sit.play[0][1] : '' }],
@@ -32,13 +40,14 @@
     var busy = false;
 
     var sel = h('select', { 'aria-label': 'Temat rozmowy', onchange: function () { HP.go(sel.value ? '#/chat/' + sel.value : '#/chat'); } },
-      h('option', { value: '' }, '🗣️ Rozmowa swobodna'),
-      HP.data.situations.map(function (s) { return h('option', { value: s.id }, s.icon + ' ' + s.title); }));
+      h('option', { value: '' }, 'Rozmowa swobodna'),
+      HP.data.situations.map(function (s) { return h('option', { value: s.id }, s.title); }));
     sel.value = session.sit ? session.sit.id : '';
 
     HP.put(root, 
       h('div', { class: 'row between', style: 'margin-bottom:.6rem' }, h('h1', { style: 'margin:0' }, 'Rozmowa'),
-        h('span', { class: 'badge' }, online ? '🤖 AI' : '🌐 bezpłatnie')),
+        h('span', { class: 'badge' }, HP.icon(online ? 'bot' : 'globe', 14), ' ' + (online ? 'AI' : 'bezpłatnie'))),
+      HP.modeSwitch('write'),
       sel,
       h('div', { style: 'margin-top:.8rem' }, chatBox),
       h('div', { style: 'height:150px' }));
@@ -55,20 +64,20 @@
           chatBox.append(h('div', { class: 'corr' }, m.items.map(function (c) {
             return h('div', { style: 'margin-bottom:.5rem' }, h('span', { class: 'wrong' }, c.original), ' → ', h('span', { class: 'right' }, c.corrected), h('br'), c.explanation_pl);
           })));
-        } else if (m.t === 'good') chatBox.append(h('div', { class: 'corr good' }, '✅ Brzmi dobrze! ' + (m.tip || '')));
-        else if (m.t === 'tip') chatBox.append(h('div', { class: 'corr' }, '💡 ' + m.text));
+        } else if (m.t === 'good') chatBox.append(h('div', { class: 'corr good' }, HP.lbl('circle-check', 'Brzmi dobrze! ' + (m.tip || ''))));
+        else if (m.t === 'tip') chatBox.append(h('div', { class: 'corr' }, HP.lbl('lightbulb', m.text)));
         else if (m.t === 'help') {
           chatBox.append(h('div', { class: 'corr' }, h('div', {}, '🆘 ' + m.text), (m.phrases || []).map(function (p) {
             return h('div', { class: 'phrase' }, HP.speakBtn(p.en), h('div', { class: 'grow' }, h('b', {}, p.en), h('div', { class: 'muted small' }, p.pl)));
           })));
         } else if (m.t === 'switch') {
-          chatBox.append(h('div', { class: 'corr' }, '📈 ' + m.text, h('div', { class: 'row', style: 'margin-top:.5rem' },
+          chatBox.append(h('div', { class: 'corr' }, HP.lbl('trending-up', m.text), h('div', { class: 'row', style: 'margin-top:.5rem' },
             h('button', { class: 'btn', onclick: function () { HP.state.level = m.to; HP.save(); session.log = session.log.filter(function (x) { return x !== m; }); HP.toast('Poziom zmieniony'); HP.route(); } }, 'Przełącz na ' + HP.levels[m.to].name),
             h('button', { class: 'btn ghost', onclick: function () { session.dismissed = true; session.log = session.log.filter(function (x) { return x !== m; }); render(); } }, 'Zostaję'))));
-        } else if (m.t === 'err') chatBox.append(h('div', { class: 'feedback bad' }, '⚠️ ' + m.text));
+        } else if (m.t === 'err') chatBox.append(h('div', { class: 'feedback bad' }, HP.lbl('triangle-alert', m.text)));
         else chatBox.append(h('div', { class: 'muted small', style: 'text-align:center' }, m.text));
       });
-      if (busy) chatBox.append(h('div', { class: 'bubble bot typing' }, 'Nauczyciel pisze'));
+      if (busy) chatBox.append(HP.dots('Nauczyciel pisze'));
       window.scrollTo(0, document.body.scrollHeight);
     }
 
@@ -152,22 +161,22 @@
     var mic = SR ? h('button', { class: 'icon-btn', 'aria-label': 'Mów', title: 'Mów po angielsku', onclick: function () {
       try {
         var r = new SR(); r.lang = 'en-GB'; r.interimResults = false;
-        mic.textContent = '🎙️'; mic.style.background = 'var(--accent)';
+        setIco(mic, 'mic-off'); mic.style.background = 'var(--accent)';
         r.onresult = function (ev) { input.value = ev.results[0][0].transcript; };
-        r.onend = function () { mic.textContent = '🎤'; mic.style.background = ''; };
+        r.onend = function () { setIco(mic, 'mic'); mic.style.background = ''; };
         r.onerror = function () { HP.toast('Nie udało się użyć mikrofonu.'); };
         r.start();
       } catch (e) { HP.toast('Mikrofon niedostępny.'); }
-    } }, '🎤') : null;
+    } }, HP.icon('mic', 20)) : null;
 
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
     input.addEventListener('input', function () { input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 120) + 'px'; });
 
     function chip(label, fill) { return h('button', { onclick: function () { input.value = fill; input.focus(); } }, label); }
     var bar = h('div', { class: 'composer' }, h('div', { class: 'inner', style: 'flex-direction:column' },
-      h('div', { class: 'suggest' }, chip('❓ Jak powiedzieć…', 'Jak powiedzieć po angielsku: '), chip('🙏 Powtórz wolniej', 'Could you repeat that more slowly, please?'),
-        chip('🤔 Nie rozumiem', "Sorry, I don't understand. Could you explain?")),
-      h('div', { style: 'display:flex;gap:.5rem' }, mic, input, h('button', { class: 'btn', onclick: send, 'aria-label': 'Wyślij' }, '➤'))));
+      h('div', { class: 'suggest' }, chip('Jak powiedzieć…', 'Jak powiedzieć po angielsku: '), chip('Powtórz wolniej', 'Could you repeat that more slowly, please?'),
+        chip('Nie rozumiem', "Sorry, I don't understand. Could you explain?")),
+      h('div', { style: 'display:flex;gap:.5rem' }, mic, input, h('button', { class: 'btn', onclick: send, 'aria-label': 'Wyślij' }, HP.icon('send', 20)))));
     document.body.appendChild(bar);
     window.addEventListener('hashchange', function rm() { bar.remove(); window.removeEventListener('hashchange', rm); });
     render();

@@ -23,6 +23,9 @@ Bez klucza działa **tryb podstawowy** (częste błędy + gotowe zwroty).
 Klucz zapisuje się **tylko w Twojej przeglądarce** (localStorage). Nigdy nie umieszczaj go w repozytorium.
 Domyślny model: `claude-haiku-5-5` (tani i szybki); można przełączyć na `claude-sonnet-5-5`.
 
+## Podziękowania
+Ikony: [Lucide](https://lucide.dev) (licencja ISC). Bezpłatne tłumaczenie: MyMemory, sprawdzanie gramatyki: LanguageTool.
+
 ## Struktura
 ```
 index.html            szkielet strony

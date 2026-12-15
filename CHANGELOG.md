@@ -3,6 +3,13 @@
 Każdy etap ma w Git swój znacznik (tag), więc można wrócić do dowolnego z nich:
 `git checkout v0.2` (a potem `git checkout main`, żeby wrócić do najnowszej wersji).
 
+## v0.13 – Nowy interfejs: ikony, krótszy Start, nagrody
+- Jednolity zestaw ikon (Lucide) zamiast emoji – wygląda tak samo na każdym urządzeniu.
+- Krótszy ekran Start: niższe skróty, baner instalacji można zamknąć.
+- „Rozmowa” i „Mów” połączone w jedną zakładkę z przełącznikiem Piszę / Mówię; dolne menu ma 5 pozycji.
+- Rangi z paskiem postępu, 10 odznak, konfetti za sukcesy.
+- Animowane kropki ładowania, ciemniejsze podtytuły dla lepszej czytelności.
+
 ## v0.12 – Kolorowe kafelki sytuacji
 - Każda sytuacja ma własny pastelowy kolor, ikonę w kolorowej bańce i miękki cień (jasny i ciemny motyw).
 

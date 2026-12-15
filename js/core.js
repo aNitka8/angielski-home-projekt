@@ -8,7 +8,7 @@
     level: null,          // 'p' początkujący, 's' średni, 'z' zaawansowany
     auto: true,           // czy aplikacja sama podpowiada zmianę poziomu
     xp: 0, streak: 0, last: '', days: {},
-    cards: {}, done: {}, est: [], mist: {}, chats: 0,
+    cards: {}, done: {}, est: [], mist: {}, chats: 0, spoke: 0, badges: {}, hideInstall: false,
     key: '', model: 'claude-haiku-5-5', voice: true, theme: 'graphite'
   };
 
@@ -21,9 +21,9 @@
   HP.reset = function () { try { localStorage.removeItem(KEY); } catch (e) {} HP.state = JSON.parse(JSON.stringify(DEF)); };
 
   HP.levels = {
-    p: { name: 'Początkujący', cefr: 'A1–A2', em: '🌱', desc: 'Pierwsze słowa, proste zdania, podstawowe sytuacje.' },
-    s: { name: 'Średni', cefr: 'B1–B2', em: '🌿', desc: 'Swobodniejsze rozmowy, opowiadanie, załatwianie spraw.' },
-    z: { name: 'Zaawansowany', cefr: 'C1+', em: '🌳', desc: 'Płynna, precyzyjna mowa, formalne i zawodowe sytuacje.' }
+    p: { name: 'Początkujący', cefr: 'A1–A2', ico: 'sprout', desc: 'Pierwsze słowa, proste zdania, podstawowe sytuacje.' },
+    s: { name: 'Średni', cefr: 'B1–B2', ico: 'leaf', desc: 'Swobodniejsze rozmowy, opowiadanie, załatwianie spraw.' },
+    z: { name: 'Zaawansowany', cefr: 'C1+', ico: 'tree-pine', desc: 'Płynna, precyzyjna mowa, formalne i zawodowe sytuacje.' }
   };
   HP.cefrToLevel = function (c) {
     c = String(c || '').toUpperCase();
@@ -45,6 +45,7 @@
       s.last = t;
     }
     HP.save();
+    if (HP.checkBadges) HP.checkBadges();
   };
 
   /* Tworzenie elementów: h('div', {class:'x', onclick: fn}, 'tekst', inny element) */
@@ -86,7 +87,7 @@
     } catch (e) {}
   };
   HP.speakBtn = function (text) {
-    return HP.h('button', { class: 'icon-btn', 'aria-label': 'Posłuchaj', title: 'Posłuchaj', onclick: function (e) { e.stopPropagation(); HP.speak(text); } }, '🔊');
+    return HP.h('button', { class: 'icon-btn', 'aria-label': 'Posłuchaj', title: 'Posłuchaj', onclick: function (e) { e.stopPropagation(); HP.speak(text); } }, HP.icon('volume-2', 20));
   };
 
   HP.toast = function (msg) {
@@ -115,7 +116,7 @@
   };
 
   var TAB = { home: 'home', situations: 'situations', situation: 'situations', practice: 'situations',
-              chat: 'chat', voice: 'voice', cards: 'cards', quiz: 'cards', progress: 'progress', test: 'progress', settings: 'progress' };
+              chat: 'chat', voice: 'chat', cards: 'cards', quiz: 'cards', progress: 'progress', test: 'progress', settings: 'progress' };
 
   HP.route = function () {
     var parts = (location.hash.replace(/^#\/?/, '') || 'home').split('/');
@@ -131,7 +132,7 @@
     [].forEach.call(tabs.querySelectorAll('a'), function (a) { a.classList.toggle('on', a.dataset.tab === TAB[name]); });
     var chip = document.getElementById('levelChip');
     var L = HP.levels[HP.state.level];
-    chip.textContent = L ? L.em + ' ' + L.name : 'Wybierz poziom';
+    chip.innerHTML = ''; if (L) chip.appendChild(HP.icon(L.ico, 16)); chip.appendChild(document.createTextNode(' ' + (L ? L.name : 'Wybierz poziom')));
     try { view(root, parts.slice(1)); } catch (e) {
       root.appendChild(HP.h('div', { class: 'card' }, HP.h('h2', {}, 'Ups, coś poszło nie tak'), HP.h('p', {}, String(e && e.message || e))));
     }
@@ -140,27 +141,29 @@
   /* Instalacja na ekranie głównym telefonu */
   var deferred = null;
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; var c = document.getElementById('installCard'); if (c) c.style.display = ''; });
-  window.addEventListener('appinstalled', function () { deferred = null; HP.toast('Zainstalowano! 🎉'); });
+  window.addEventListener('appinstalled', function () { deferred = null; HP.toast('Zainstalowano!'); });
   HP.isInstalled = function () { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; };
-  HP.installCard = function () {
-    if (HP.isInstalled()) return null;
+  HP.installCard = function (force) {
+    if (HP.isInstalled() || (!force && HP.state.hideInstall)) return null;
     var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
     var help = HP.h('div', { class: 'small muted', style: 'display:none;margin-top:.6rem' },
       ios ? 'Na iPhonie: naciśnij przycisk „Udostępnij” (kwadracik ze strzałką na dole Safari) i wybierz „Do ekranu początkowego”.'
           : 'Na Androidzie: naciśnij menu ⋮ w Chrome (prawy górny róg) i wybierz „Zainstaluj aplikację” albo „Dodaj do ekranu głównego”.');
     var card = HP.h('div', { class: 'card', id: 'installCard' },
-      HP.h('div', { class: 'row' }, HP.h('span', { style: 'font-size:2rem' }, '📲'),
+      HP.h('div', { class: 'row' }, HP.h('span', { class: 'bubble-ic', style: 'flex:none' }, HP.icon('smartphone', 26)),
         HP.h('div', { class: 'grow' }, HP.h('b', {}, 'Dodaj apkę na ekran główny'), HP.h('div', { class: 'muted small' }, 'Będzie jak zwykła aplikacja i zadziała też bez internetu.')),
         HP.h('button', { class: 'btn accent', onclick: function () {
           if (deferred) { deferred.prompt(); deferred.userChoice.then(function () { deferred = null; card.style.display = 'none'; }); }
           else help.style.display = help.style.display === 'none' ? 'block' : 'none';
-        } }, 'Dodaj')), help);
+        } }, 'Dodaj'),
+        force ? null : HP.h('button', { class: 'icon-btn', 'aria-label': 'Zamknij', title: 'Nie pokazuj więcej', onclick: function () { HP.state.hideInstall = true; HP.save(); card.remove(); } }, HP.icon('x', 18))), help);
     return card;
   };
 
   HP.init = function () {
     HP.applyTheme();
-    var tb = document.getElementById('themeBtn'); if (tb) tb.addEventListener('click', HP.nextTheme);
+    var tb = document.getElementById('themeBtn'); if (tb) { tb.appendChild(HP.icon('sun-moon', 18)); tb.addEventListener('click', HP.nextTheme); }
+    [].forEach.call(document.querySelectorAll('[data-ico]'), function (el) { el.appendChild(HP.icon(el.getAttribute('data-ico'), 24)); });
     window.addEventListener('hashchange', HP.route);
     if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', HP.applyTheme);
     if ('speechSynthesis' in window) window.speechSynthesis.getVoices();

@@ -26,7 +26,7 @@
       box.innerHTML = '';
       if (i >= QS.length) {
         var lvl = score <= 5 ? 'p' : score <= 9 ? 's' : 'z', L = HP.levels[lvl];
-        box.append(h('div', { class: 'hero' }, h('h1', {}, L.em + ' ' + L.name), h('p', {}, 'Wynik: ' + score + ' z ' + QS.length + '. Proponuję poziom ' + L.cefr + '.')),
+        box.append(h('div', { class: 'hero' }, h('h1', {}, L.name), h('p', {}, 'Wynik: ' + score + ' z ' + QS.length + '. Proponuję poziom ' + L.cefr + '.')),
           h('button', { class: 'btn block', onclick: function () { HP.state.level = lvl; HP.save(); HP.go('#/home'); } }, 'Ustaw ten poziom i zaczynamy'),
           h('a', { class: 'btn ghost block', style: 'margin-top:.6rem', href: '#/settings' }, 'Wolę wybrać sam/a'));
         return;
@@ -41,7 +41,7 @@
           var ok = k === q[2]; if (ok) score++;
           b.classList.add(ok ? 'ok' : 'bad');
           box.querySelectorAll('.opt')[q[2]].classList.add('ok');
-          fb.append(h('div', { class: 'feedback ' + (ok ? 'ok' : 'bad') }, (ok ? '✅ ' : '❌ ') + q[4]),
+          fb.append(h('div', { class: 'feedback ' + (ok ? 'ok' : 'bad') }, HP.lbl(ok ? 'circle-check' : 'x', q[4])),
             h('button', { class: 'btn block', onclick: function () { i++; draw(); } }, i + 1 >= QS.length ? 'Zobacz wynik' : 'Dalej →'));
         } }, o);
         box.append(b);
@@ -61,21 +61,27 @@
     HP.put(root, 
       h('h1', {}, 'Twoje postępy'),
       h('div', { class: 'hero' }, h('div', { class: 'stats', style: 'margin:0' },
-        h('div', { class: 'stat' }, h('b', {}, '🔥 ' + s.streak), 'dni z rzędu'),
-        h('div', { class: 'stat' }, h('b', {}, '⭐ ' + s.xp), 'punktów'),
-        h('div', { class: 'stat' }, h('b', {}, '💬 ' + s.chats), 'wypowiedzi'))),
+        h('div', { class: 'stat' }, h('b', {}, HP.icon('flame', 20), ' ' + s.streak), 'dni z rzędu'),
+        h('div', { class: 'stat' }, h('b', {}, HP.icon('star', 20), ' ' + s.xp), 'punktów'),
+        h('div', { class: 'stat' }, h('b', {}, HP.icon('message-circle', 20), ' ' + s.chats), 'wypowiedzi'))),
       h('div', { class: 'card' }, h('h3', {}, 'Ostatnie 7 dni'),
         h('div', { class: 'bars' }, days.map(function (d) {
           return h('div', {}, h('i', { style: 'height:' + Math.round((s.days[d.k] || 0) / max * 90) + 'px' }), d.l);
         }))),
       h('div', { class: 'card' }, h('h3', {}, 'Poziom'),
-        h('p', {}, L.em + ' ' + L.name + ' (' + L.cefr + ')' + (cef ? ' · ostatnia ocena rozmowy: ' + cef : '')),
-        h('a', { class: 'btn ghost', href: '#/test' }, '🧪 Zrób test poziomu')),
+        h('p', {}, h('b', {}, L.name), ' (' + L.cefr + ')' + (cef ? ' · ostatnia ocena rozmowy: ' + cef : '')),
+        h('a', { class: 'btn ghost', href: '#/test' }, HP.lbl('flask-conical', 'Zrób test poziomu'))),
       h('div', { class: 'card' }, h('h3', {}, 'Ukończone sytuacje: ' + Object.keys(s.done).length + ' z ' + HP.data.situations.length),
-        h('div', { class: 'row' }, HP.data.situations.map(function (x) { return h('span', { title: x.title, style: 'font-size:1.6rem;opacity:' + (s.done[x.id] ? 1 : .25) }, x.icon); }))),
+        h('div', { class: 'row' }, HP.data.situations.map(function (x) { return h('span', { class: 'bubble-ic sm tinted', title: x.title, style: '--h:' + HP.sitHue(x.id) + ';opacity:' + (s.done[x.id] ? 1 : .3) }, HP.icon(x.ico, 22)); }))),
+      h('div', { class: 'card' }, h('h3', {}, 'Odznaki (' + Object.keys(s.badges || {}).length + ' z ' + HP.BADGES.length + ')'),
+        h('div', { class: 'badges' }, HP.BADGES.map(function (b) {
+          var got = (s.badges || {})[b[0]];
+          return h('div', { class: 'badge-card' + (got ? ' got' : ''), title: b[3] },
+            h('span', { class: 'badge-ic' }, HP.icon(got ? b[1] : 'lock', 24)), h('b', {}, b[2]), h('span', { class: 'small muted' }, b[3]));
+        }))),
       h('div', { class: 'card' }, h('h3', {}, 'Najczęstsze błędy do poprawy'),
         mist.length ? mist.map(function (k) { return h('p', { class: 'small' }, '• ' + k + ' (' + s.mist[k] + '×)'); }) : h('p', { class: 'muted' }, 'Na razie brak – porozmawiaj z nauczycielem, a zbiorę tu Twoje typowe błędy.')),
-      h('a', { class: 'btn ghost block', href: '#/settings' }, '⚙️ Ustawienia'),
+      h('a', { class: 'btn ghost block', href: '#/settings' }, HP.lbl('settings', 'Ustawienia')),
       h('p', { class: 'foot' }, 'Home Projekt Anita Uchnast-Klimczyk'));
   };
 })();

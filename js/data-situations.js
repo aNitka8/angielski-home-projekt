@@ -213,5 +213,7 @@
   HP.data.situations.forEach(function (s) {
     s.phrases = s.phrases.map(function (p, i) { return { id: 'ph:' + s.id + ':' + i, lvl: p[0], en: p[1], pl: p[2], sit: s.id }; });
   });
+  var ICO = { shop: 'shopping-bag', food: 'utensils', office: 'landmark', health: 'stethoscope', hotel: 'bed-double', travel: 'plane', transport: 'car-taxi-front', bank: 'piggy-bank', job: 'briefcase', phone: 'phone', flat: 'key-round', smalltalk: 'messages-square', emergency: 'siren' };
+  HP.data.situations.forEach(function (s) { s.ico = ICO[s.id]; });
   HP.sit = function (id) { return HP.data.situations.filter(function (s) { return s.id === id; })[0]; };
 })();

@@ -1,6 +1,6 @@
 /* Rozmowa głosowa w dwie strony:
    🇵🇱→🇬🇧 mówisz po polsku, a apka mówi, jak to powiedzieć po angielsku (i sprawdza Twoje powtórzenie),
-   🇬🇧→🇵🇱 mówisz po angielsku, a apka poprawia i tłumaczy po polsku. */
+   EN→PL mówisz po angielsku, a apka poprawia i tłumaczy po polsku. */
 (function () {
   'use strict';
   var HP = window.HP, h = HP.h;
@@ -93,8 +93,8 @@
 
     var mic = h('button', { class: 'mic-big', 'aria-label': 'Naciśnij i mów', onclick: function () {
       if (live && rec) { rec.stop(); return; }
-      rec = listen(mode === 'pl2en' ? 'pl-PL' : 'en-GB', handle, function (s) { live = s; mic.classList.toggle('live', s); mic.textContent = s ? '⏹️' : '🎤'; hint.textContent = s ? 'Słucham… mów teraz' : 'Naciśnij mikrofon i mów'; });
-    } }, '🎤');
+      rec = listen(mode === 'pl2en' ? 'pl-PL' : 'en-GB', handle, function (s) { live = s; mic.classList.toggle('live', s); mic.innerHTML = ''; mic.appendChild(HP.icon(s ? 'mic-off' : 'mic', 44)); hint.textContent = s ? 'Słucham… mów teraz' : 'Naciśnij mikrofon i mów'; });
+    } }, HP.icon('mic', 44));
     var hint = h('div', { class: 'muted' }, 'Naciśnij mikrofon i mów');
 
     function handle(text) {
@@ -103,7 +103,7 @@
       draw();
       process(mode, text).then(function (r) {
         log[log.length - 1] = { me: text, r: r };
-        HP.addXp(3); HP.state.chats++;
+        HP.addXp(3); HP.state.chats++; HP.state.spoke = (HP.state.spoke || 0) + 1;
         if (r.corrections && r.corrections.length) r.corrections.forEach(function (c) { var k = String(c.explanation_pl).slice(0, 90); HP.state.mist[k] = (HP.state.mist[k] || 0) + 1; });
         HP.save(); draw();
         if (HP.state.voice && r.en) HP.speak(r.en);
@@ -112,13 +112,13 @@
 
     function practice(card, target) {
       var out = card.querySelector('.res');
-      out.textContent = '🎙️ Słucham… powiedz to po angielsku';
+      out.textContent = 'Słucham… powiedz to po angielsku'; out.className = 'res muted';
       listen('en-GB', function (said) {
         var sc = similarity(target, said);
         out.innerHTML = '';
-        out.append(h('div', { class: 'score' }, (sc >= 85 ? '🌟 ' : sc >= 55 ? '👍 ' : '🔁 ') + sc + '%'),
+        out.append(h('div', { class: 'score' }, sc + '%'),
           h('div', { class: 'small muted' }, 'Usłyszałem: „' + said + '”'),
-          h('div', {}, sc >= 85 ? 'Świetnie! Brzmi bardzo dobrze.' : sc >= 55 ? 'Prawie! Spróbuj jeszcze raz, wyraźniej.' : 'Posłuchaj wzoru (🔊) i spróbuj ponownie.'));
+          h('div', {}, sc >= 85 ? 'Świetnie! Brzmi bardzo dobrze.' : sc >= 55 ? 'Prawie! Spróbuj jeszcze raz, wyraźniej.' : 'Posłuchaj wzoru (głośnik) i spróbuj ponownie.'));
         if (sc >= 85) HP.addXp(5);
       }, function () {});
     }
@@ -131,23 +131,23 @@
         : 'Powiedz coś po angielsku, np. „I am agree with you” – poprawię błąd i wytłumaczę po polsku.'));
       log.forEach(function (m) {
         box.append(h('div', { class: 'bubble me' }, m.me));
-        if (m.busy) { box.append(h('div', { class: 'bubble bot typing' }, 'Chwileczkę')); return; }
+        if (m.busy) { box.append(HP.dots('Chwileczkę')); return; }
         var r = m.r, card = h('div', { class: 'card' });
-        if (r.err) card.append(h('div', { class: 'feedback bad' }, '⚠️ ' + r.err + ' Pokazuję wynik z trybu podstawowego.'));
+        if (r.err) card.append(h('div', { class: 'feedback bad' }, HP.lbl('triangle-alert', r.err + ' Pokazuję wynik z trybu podstawowego.')));
         if (r.en) {
           card.append(h('div', { class: 'row' }, h('div', { class: 'grow' },
             h('div', { class: 'muted small' }, mode === 'pl2en' ? 'Po angielsku:' : 'Poprawnie brzmi:'), h('b', { style: 'font-size:1.15rem' }, r.en)), HP.speakBtn(r.en)));
           if (r.say_pl) card.append(h('div', { class: 'small muted' }, 'Wymowa: ' + r.say_pl));
-          if (r.pl) card.append(h('div', {}, '🇵🇱 ' + r.pl));
+          if (r.pl) card.append(h('div', {}, HP.lbl('languages', r.pl)));
           if (r.alt) card.append(h('div', { class: 'small' }, 'Można też: ', h('b', {}, r.alt), ' '), HP.speakBtn(r.alt));
         }
         (r.corrections || []).forEach(function (c) {
           card.append(h('div', { class: 'corr', style: 'margin-top:.5rem;max-width:100%' }, h('span', { class: 'wrong' }, c.original), ' → ', h('span', { class: 'right' }, c.corrected), h('br'), c.explanation_pl));
         });
-        if (mode === 'en2pl' && r.en && !(r.corrections || []).length) card.append(h('div', { class: 'corr good', style: 'margin-top:.5rem;max-width:100%' }, '✅ Brzmi dobrze!'));
-        if (r.note_pl) card.append(h('div', { class: 'small', style: 'margin-top:.5rem' }, '💡 ' + r.note_pl));
+        if (mode === 'en2pl' && r.en && !(r.corrections || []).length) card.append(h('div', { class: 'corr good', style: 'margin-top:.5rem;max-width:100%' }, HP.lbl('circle-check', 'Brzmi dobrze!')));
+        if (r.note_pl) card.append(h('div', { class: 'small', style: 'margin-top:.5rem' }, HP.lbl('lightbulb', r.note_pl)));
         if (r.en) {
-          card.append(h('div', { class: 'res', style: 'margin-top:.6rem' }), h('button', { class: 'btn ghost block', style: 'margin-top:.4rem', onclick: function () { practice(card, r.en); } }, '🎤 Powtórz po angielsku – sprawdzę wymowę'));
+          card.append(h('div', { class: 'res', style: 'margin-top:.6rem' }), h('button', { class: 'btn ghost block', style: 'margin-top:.4rem', onclick: function () { practice(card, r.en); } }, HP.lbl('mic', 'Powtórz po angielsku – sprawdzę wymowę')));
         }
         box.append(card);
       });
@@ -159,8 +159,8 @@
 
     HP.put(root, 
       h('div', { class: 'row between', style: 'margin-bottom:.6rem' }, h('h1', { style: 'margin:0' }, 'Rozmowa głosowa'),
-        h('span', { class: 'badge' }, HP.ai.ready() ? '🤖 AI' : '🌐 bezpłatnie')),
-      seg, box,
+        h('span', { class: 'badge' }, HP.icon(HP.ai.ready() ? 'bot' : 'globe', 14), ' ' + (HP.ai.ready() ? 'AI' : 'bezpłatnie'))),
+      HP.modeSwitch('speak'), seg, box,
       SR ? h('div', { class: 'mic-wrap' }, mic, hint) : null,
       h('div', { class: 'row' }, input, h('button', { class: 'btn', onclick: sendTyped }, 'Wyślij')),
       h('p', { class: 'muted small', style: 'margin-top:.8rem' }, SR ? 'Za pierwszym razem przeglądarka zapyta o zgodę na mikrofon – wybierz „Zezwól”. Wynik oceny wymowy to wskazówka, nie egzamin.' : 'Ta przeglądarka nie obsługuje mikrofonu, więc wpisz tekst. Na telefonie spróbuj Chrome (Android) lub Safari (iPhone).'));

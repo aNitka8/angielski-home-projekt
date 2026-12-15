@@ -16,8 +16,8 @@
 
     if (!queue.length) {
       HP.put(root, h('h1', {}, 'Fiszki'),
-        h('div', { class: 'hero' }, h('h2', {}, '🎉 Na dziś wszystko powtórzone!'), h('p', {}, 'Wróć jutro – kolejne fiszki będą na Ciebie czekać.')),
-        h('a', { class: 'btn block', href: '#/quiz' }, '🎯 Zrób szybki quiz'));
+        h('div', { class: 'hero' }, h('h2', {}, 'Na dziś wszystko powtórzone!'), h('p', {}, 'Wróć jutro – kolejne fiszki będą na Ciebie czekać.')),
+        h('a', { class: 'btn block', href: '#/quiz' }, HP.lbl('target', 'Zrób szybki quiz')));
       return;
     }
     var i = 0, shown = false;
@@ -28,8 +28,8 @@
     function draw() {
       box.innerHTML = '';
       if (i >= queue.length) {
-        HP.addXp(10);
-        box.append(h('div', { class: 'hero' }, h('h2', {}, '✅ Gotowe!'), h('p', {}, 'Przerobiłeś/aś ' + queue.length + ' fiszek (+10 punktów).')),
+        HP.addXp(10); HP.confetti();
+        box.append(h('div', { class: 'hero' }, h('h2', {}, 'Gotowe!'), h('p', {}, 'Przerobiłeś/aś ' + queue.length + ' fiszek (+10 punktów).')),
           h('a', { class: 'btn block', href: '#/cards', onclick: function () { setTimeout(HP.route, 0); } }, 'Kolejna porcja'),
           h('a', { class: 'btn ghost block', href: '#/home', style: 'margin-top:.6rem' }, 'Wróć na start'));
         return;
@@ -43,8 +43,8 @@
       if (HP.state.voice && !shown) HP.speak(c.en);
       if (shown) {
         box.append(h('div', { class: 'row' },
-          h('button', { class: 'btn ghost grow', onclick: function () { grade(c, false); } }, '😕 Jeszcze nie'),
-          h('button', { class: 'btn grow', onclick: function () { grade(c, true); } }, '😀 Wiem')));
+          h('button', { class: 'btn ghost grow', onclick: function () { grade(c, false); } }, HP.lbl('repeat', 'Jeszcze nie')),
+          h('button', { class: 'btn grow', onclick: function () { grade(c, true); } }, HP.lbl('thumbs-up', 'Wiem'))));
       }
     }
     function grade(c, ok) {
@@ -75,10 +75,10 @@
     function draw() {
       box.innerHTML = '';
       if (i >= qs.length) {
-        HP.addXp(score * 2);
-        box.append(h('div', { class: 'hero' }, h('h1', {}, score >= 6 ? '🏆 Super!' : '👍 Dobra robota!'),
+        HP.addXp(score * 2); if (score >= 6) HP.confetti();
+        box.append(h('div', { class: 'hero' }, h('h1', {}, score >= 6 ? 'Super!' : 'Dobra robota!'),
           h('p', {}, 'Wynik: ' + score + ' z ' + qs.length + ' (+' + score * 2 + ' punktów).')),
-          h('a', { class: 'btn block', href: '#/quiz', onclick: function () { setTimeout(HP.route, 0); } }, '🔁 Jeszcze raz'),
+          h('a', { class: 'btn block', href: '#/quiz', onclick: function () { setTimeout(HP.route, 0); } }, HP.lbl('repeat', 'Jeszcze raz')),
           h('a', { class: 'btn ghost block', href: '#/home', style: 'margin-top:.6rem' }, 'Wróć na start'));
         return;
       }
@@ -98,7 +98,7 @@
           if (ok) score++;
           b.classList.add(ok ? 'ok' : 'bad');
           if (!ok) [].forEach.call(box.querySelectorAll('.opt'), function (x) { if (x.dataset.id === q.c.id) x.classList.add('ok'); });
-          fb.append(h('div', { class: 'feedback ' + (ok ? 'ok' : 'bad') }, ok ? '✅ Dobrze!' : '❌ Poprawnie: ' + q.c.en + ' = ' + q.c.pl),
+          fb.append(h('div', { class: 'feedback ' + (ok ? 'ok' : 'bad') }, ok ? HP.lbl('circle-check', 'Dobrze!') : HP.lbl('x', 'Poprawnie: ' + q.c.en + ' = ' + q.c.pl)),
             h('button', { class: 'btn block', onclick: function () { i++; draw(); } }, i + 1 >= qs.length ? 'Zobacz wynik' : 'Dalej →'));
         } }, q.type === 'pl2en' ? o.en : o.pl);
         b.dataset.id = o.id;
