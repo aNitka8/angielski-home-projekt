@@ -122,6 +122,27 @@
     }
   };
 
+  /* Instalacja na ekranie głównym telefonu */
+  var deferred = null;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; var c = document.getElementById('installCard'); if (c) c.style.display = ''; });
+  window.addEventListener('appinstalled', function () { deferred = null; HP.toast('Zainstalowano! 🎉'); });
+  HP.isInstalled = function () { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; };
+  HP.installCard = function () {
+    if (HP.isInstalled()) return null;
+    var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    var help = HP.h('div', { class: 'small muted', style: 'display:none;margin-top:.6rem' },
+      ios ? 'Na iPhonie: naciśnij przycisk „Udostępnij” (kwadracik ze strzałką na dole Safari) i wybierz „Do ekranu początkowego”.'
+          : 'Na Androidzie: naciśnij menu ⋮ w Chrome (prawy górny róg) i wybierz „Zainstaluj aplikację” albo „Dodaj do ekranu głównego”.');
+    var card = HP.h('div', { class: 'card', id: 'installCard' },
+      HP.h('div', { class: 'row' }, HP.h('span', { style: 'font-size:2rem' }, '📲'),
+        HP.h('div', { class: 'grow' }, HP.h('b', {}, 'Dodaj apkę na ekran główny'), HP.h('div', { class: 'muted small' }, 'Będzie jak zwykła aplikacja i zadziała też bez internetu.')),
+        HP.h('button', { class: 'btn accent', onclick: function () {
+          if (deferred) { deferred.prompt(); deferred.userChoice.then(function () { deferred = null; card.style.display = 'none'; }); }
+          else help.style.display = help.style.display === 'none' ? 'block' : 'none';
+        } }, 'Dodaj')), help);
+    return card;
+  };
+
   HP.init = function () {
     HP.applyTheme();
     window.addEventListener('hashchange', HP.route);

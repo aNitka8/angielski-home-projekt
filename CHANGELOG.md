@@ -3,6 +3,10 @@
 Każdy etap ma w Git swój znacznik (tag), więc można wrócić do dowolnego z nich:
 `git checkout v0.2` (a potem `git checkout main`, żeby wrócić do najnowszej wersji).
 
+## v0.6 – Instalacja na telefonie
+- Przycisk „Dodaj apkę na ekran główny” (ekran Start i Ustawienia) – na Androidzie instaluje jednym kliknięciem, na iPhonie pokazuje krótką instrukcję.
+- Ikony PNG 192/512 i znaczniki dla iPhone, aby skrót miał ładną ikonę.
+
 ## v0.5 – Postępy, test poziomu, działanie offline
 - Test poziomu (12 pytań), ekran postępów (serie dni, punkty, wykres, najczęstsze błędy).
 - Aplikacja instalowalna na telefonie (PWA) i działająca bez internetu.
