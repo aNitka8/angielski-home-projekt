@@ -1,0 +1,12 @@
+{
+  "name": "Home Projekt English",
+  "short_name": "HP English",
+  "description": "Nauka angielskiego po polsku – Home Projekt Anita Uchnast-Klimczyk",
+  "lang": "pl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#111c19",
+  "theme_color": "#111c19",
+  "icons": [{ "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
