@@ -8,7 +8,7 @@
       h('h1', {}, 'Wybierz sytuację'),
       h('p', { class: 'muted' }, 'Każda sytuacja ma zwroty, dźwięk i ćwiczenie rozmowy. Zielona ramka = ukończona.'),
       h('div', { class: 'grid' }, HP.data.situations.map(function (s) {
-        return HP.tile(s.icon, s.title, '#/situation/' + s.id, HP.state.done[s.id]);
+        return HP.tile(s.icon, s.title, '#/situation/' + s.id, HP.state.done[s.id], HP.sitHue(s.id));
       })));
   };
 

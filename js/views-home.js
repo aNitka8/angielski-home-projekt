@@ -54,7 +54,7 @@
         shortcut('🎯', 'Quiz', '8 szybkich pytań', '#/quiz', 'c-rose'),
         shortcut('🧪', 'Test poziomu', '2 minuty', '#/test', 'c-sky')),
       h('h2', { style: 'margin-top:1.2rem' }, 'Wszystkie sytuacje'),
-      h('div', { class: 'mini-grid' }, S.map(function (x) { return tile(x.icon, x.title, '#/situation/' + x.id, s.done[x.id]); })),
+      h('div', { class: 'mini-grid' }, S.map(function (x) { return tile(x.icon, x.title, '#/situation/' + x.id, s.done[x.id], HP.sitHue(x.id)); })),
       h('p', { class: 'foot' }, 'Home Projekt Anita Uchnast-Klimczyk'));
   };
 
@@ -66,8 +66,15 @@
       h('span', { class: 'sc-go', 'aria-hidden': 'true' }, '→'));
   }
 
-  function tile(icon, label, href, done) {
-    return h('a', { class: 'tile' + (done ? ' done' : ''), href: href }, done ? h('span', { class: 'tick' }, '✓') : null, h('span', { class: 'big' }, h('span', { class: 'bubble-ic' }, icon)), h('b', {}, label));
+  /* Każda sytuacja ma swój odcień (pastelowy), żeby łatwo je odróżnić */
+  var HUES = [290, 22, 215, 345, 175, 238, 48, 140, 262, 6, 95, 320, 0];
+  HP.sitHue = function (id) {
+    var i = HP.data.situations.map(function (s) { return s.id; }).indexOf(id);
+    return HUES[(i < 0 ? 0 : i) % HUES.length];
+  };
+
+  function tile(icon, label, href, done, hue) {
+    return h('a', { class: 'tile' + (done ? ' done' : '') + (hue != null ? ' tinted' : ''), href: href, style: hue != null ? '--h:' + hue : null }, done ? h('span', { class: 'tick' }, '✓') : null, h('span', { class: 'big' }, h('span', { class: 'bubble-ic' }, icon)), h('b', {}, label));
   }
   HP.tile = tile;
 

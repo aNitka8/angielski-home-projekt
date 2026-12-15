@@ -3,6 +3,9 @@
 Każdy etap ma w Git swój znacznik (tag), więc można wrócić do dowolnego z nich:
 `git checkout v0.2` (a potem `git checkout main`, żeby wrócić do najnowszej wersji).
 
+## v0.12 – Kolorowe kafelki sytuacji
+- Każda sytuacja ma własny pastelowy kolor, ikonę w kolorowej bańce i miękki cień (jasny i ciemny motyw).
+
 ## v0.11.2 – Jednakowy wygląd na każdym urządzeniu
 - Jednorazowe ujednolicenie: na komputerze i telefonie apka otwiera się w tym samym ciemnoszarym motywie (wcześniej „automatyczny” zależał od ustawień urządzenia).
 
