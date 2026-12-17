@@ -1,0 +1,200 @@
+/* Czytnik i tłumacz – wspólny plik trzech apek (English, Bezglutenowa Aldona, Kuchnia).
+   Apkę wybiera atrybut data-app: english | gluten | vege. Zdjęcie czyta pośrednik w Cloudflare (/read). */
+(function () {
+  'use strict';
+  var URL_READ = 'https://swiat-efki-zdjecia.aanita.workers.dev/read';
+  var app = (document.currentScript && document.currentScript.getAttribute('data-app')) || 'english';
+  var CFG = {
+    english: { box: 'view', homes: ['', 'home', 'start'], warn: [], what: 'menu, etykiety lub napisu' },
+    gluten: { box: 'app', homes: [''], warn: ['gluten'], what: 'menu lub składu produktu' },
+    vege: { box: 'app', homes: ['', 'home'], warn: ['mięso', 'ryby', 'mleko', 'jajka', 'miód', 'żelatyna'], what: 'menu lub składu produktu' }
+  }[app];
+  var TAGS = ['gluten', 'mleko', 'jajka', 'orzechy', 'mięso', 'ryby', 'soja', 'miód', 'żelatyna', 'alkohol'];
+  /* druga siatka bezpieczeństwa: słowa w polskim tłumaczeniu, gdyby model pominął znacznik */
+  var WORDS = {
+    gluten: /spaghetti|pizz|lasagn|tortill|naleśnik|pierog|kluski|sznycel|pszen|pszenn|żytn|jęczm|orkisz|chleb|bułk|bułe|makaron|panier|piwo|piwn|grzank|ciast/,
+    mleko: /sernik|carbonar|tiramisu|mlek|mlecz|śmietan|masło|maśl|(^|[^a-ząćęłńóśźż])ser(a|em|y|ek|ka)?($|[^a-ząćęłńóśźż])|jogurt|serwatk|laktoz|parmezan|mozzarel/,
+    jajka: /jaj|majonez/,
+    orzechy: /orzech|migdał|pistacj|arachid/,
+    'mięso': /mięs|wołow|wieprz|kurcz|kurczak|drobi|indyk|szynk|boczek|bekon|kiełbas|jagnięc|kaczk|salami/,
+    ryby: /(^|[^a-ząćęłńóśźż])ryb|łoso|tuńczyk|dorsz|krewet|owoce morza|małż|kalmar|ośmiorn|anchois/,
+    soja: /soj/, 'miód': /miód|miodu|miodem|miodow/, 'żelatyna': /żelatyn/, alkohol: /alkohol|wino|winem|piwo|rum($|[^a-ząćęłńóśźż])|wódk|likier/
+  };
+  var LANGS = { en: 'en-GB', de: 'de-DE', it: 'it-IT', es: 'es-ES', fr: 'fr-FR', cs: 'cs-CZ', sk: 'sk-SK', hr: 'hr-HR', el: 'el-GR', pt: 'pt-PT', nl: 'nl-NL', sv: 'sv-SE', da: 'da-DK', no: 'nb-NO', hu: 'hu-HU', tr: 'tr-TR', uk: 'uk-UA', ru: 'ru-RU', bg: 'bg-BG', ro: 'ro-RO', sl: 'sl-SI', ja: 'ja-JP', zh: 'zh-CN', ar: 'ar-SA', pl: 'pl-PL' };
+  var KEY = 'czytnik-' + app, FISZKI = 'czytnik-fiszki';
+  function load(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
+  function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  var warn = load(KEY, CFG.warn), last = null, overlay = null, out = null, busy = false;
+
+  function el(tag, props) {
+    var e = document.createElement(tag);
+    for (var k in (props || {})) {
+      if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), props[k]);
+      else if (k === 'class') e.className = props[k];
+      else e.setAttribute(k, props[k]);
+    }
+    for (var i = 2; i < arguments.length; i++) if (arguments[i] != null) e.appendChild(arguments[i].nodeType ? arguments[i] : document.createTextNode(arguments[i]));
+    return e;
+  }
+
+  var css = '.cz-card{display:flex;gap:12px;align-items:center;width:100%;text-align:left;margin:12px 0;padding:13px 14px;border:0;border-radius:16px;background:linear-gradient(135deg,#1c6f7a,#0b4f58);color:#fff;font:inherit;cursor:pointer;box-shadow:0 3px 12px rgba(11,79,88,.28)}' +
+    '.cz-card .i{font-size:30px}.cz-card b{display:block;font-size:1.1rem}.cz-card small{display:block;color:#fff!important;opacity:.95;line-height:1.35}.cz-card .a{margin-left:auto;background:#f2b705;color:#17211f;border-radius:20px;padding:6px 12px;font-weight:800;white-space:nowrap}' +
+    '.cz{position:fixed;inset:0;z-index:1000;overflow:auto;color:#14302f;background-color:#eef0ed;background-image:linear-gradient(rgba(28,111,122,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(28,111,122,.08) 1px,transparent 1px);background-size:22px 22px;font-size:16px;line-height:1.45}' +
+    '.cz-top{position:sticky;top:0;display:flex;align-items:center;gap:10px;background:#1c6f7a;color:#fff;padding:12px 14px}.cz-top b{font-size:1.15rem}.cz-top small{display:block;color:#fff!important;opacity:.9}' +
+    '.cz-back{background:rgba(255,255,255,.18);border:0;color:#fff;border-radius:50%;width:40px;height:40px;font-size:20px;cursor:pointer;flex:none}' +
+    '.cz-in{max-width:560px;margin:0 auto;padding:14px 14px 40px}.cz p{margin:8px 0}' +
+    '.cz-btn{display:block;width:100%;margin:8px 0;padding:13px;border:1px solid rgba(28,111,122,.35);border-radius:14px;background:#fff;color:#14302f;font:700 1rem inherit;font-family:inherit;cursor:pointer;text-align:center}.cz-btn.main{background:#f2b705;border-color:#f2b705;color:#17211f}' +
+    '.cz-chips{display:flex;flex-wrap:wrap;gap:6px}.cz-chip{border:1px solid rgba(28,111,122,.4);background:#fff;color:#14302f;border-radius:20px;padding:5px 12px;font:inherit;cursor:pointer}.cz-chip.on{background:#1c6f7a;color:#fff}' +
+    '.cz textarea{width:100%;box-sizing:border-box;border-radius:14px;border:1px solid rgba(28,111,122,.35);padding:10px;font:inherit;background:#fff;color:#14302f;min-height:64px}' +
+    '.cz-two{display:flex;gap:8px}.cz-item{background:#fff;border-radius:14px;padding:10px 12px;margin:8px 0}.cz-item i{display:block;font-style:normal;color:#56706f}.cz-item b{display:block}.cz-warn{color:#a33a10;font-weight:700}' +
+    '.cz-mini{border:1px solid rgba(28,111,122,.35);background:#fff;color:#14302f;border-radius:20px;padding:3px 11px;margin:6px 6px 0 0;font:inherit;font-size:.9rem;cursor:pointer}.cz-note{font-size:.86rem;color:#4d6664}';
+  document.head.appendChild(el('style', {}, css));
+
+  function card() {
+    var hint = app === 'gluten' ? ' i ostrzegę przed glutenem.' : app === 'vege' ? ' i ostrzegę przed mięsem, nabiałem i jajkami.' : ' – i powiem, jak to wymówić.';
+    return el('button', { class: 'cz-card', id: 'czCard', type: 'button', onclick: open },
+      el('span', { class: 'i' }, '📷'),
+      el('span', {}, el('b', {}, 'Czytnik i tłumacz'), el('small', {}, 'Za granicą? Zrób zdjęcie ' + CFG.what + ' – przetłumaczę na polski' + hint)),
+      el('span', { class: 'a' }, 'Otwórz'));
+  }
+
+  function mount() {
+    var box = document.getElementById(CFG.box);
+    if (!box) return;
+    var here = CFG.homes.indexOf(location.hash.replace(/^#\/?/, '')) >= 0, c = document.getElementById('czCard');
+    if (!here) { if (c) c.remove(); return; }
+    if (c || !box.firstElementChild) return;
+    box.insertBefore(card(), box.firstElementChild.nextSibling);
+  }
+
+  function open() {
+    if (overlay) return;
+    var cam = el('input', { type: 'file', accept: 'image/*', capture: 'environment', hidden: '' });
+    var pic = el('input', { type: 'file', accept: 'image/*', hidden: '' });
+    [cam, pic].forEach(function (i) { i.addEventListener('change', function () { if (i.files[0]) photo(i.files[0]); i.value = ''; }); });
+    var txt = el('textarea', { placeholder: 'Albo wpisz zdanie, np. „Poproszę to bez sera” lub „Is it gluten free?”', 'aria-label': 'Tekst do przetłumaczenia' });
+    var chips = el('div', { class: 'cz-chips' });
+    TAGS.forEach(function (t) {
+      var b = el('button', { type: 'button', class: 'cz-chip' + (warn.indexOf(t) >= 0 ? ' on' : ''), onclick: function () {
+        var i = warn.indexOf(t); if (i < 0) warn.push(t); else warn.splice(i, 1);
+        b.classList.toggle('on', i < 0); store(KEY, warn); if (last) show(last);
+      } }, t);
+      chips.appendChild(b);
+    });
+    out = el('div', { 'aria-live': 'polite' });
+    var mic = null, SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SR) mic = el('button', { type: 'button', class: 'cz-btn', onclick: function () {
+      var r = new SR(); r.lang = 'pl-PL'; mic.textContent = '🎙️ Słucham…';
+      r.onresult = function (e) { txt.value = (txt.value + ' ' + e.results[0][0].transcript).trim(); };
+      r.onend = function () { mic.textContent = '🎙️ Powiedz po polsku'; };
+      try { r.start(); } catch (e) {}
+    } }, '🎙️ Powiedz po polsku');
+    overlay = el('div', { class: 'cz', role: 'dialog', 'aria-label': 'Czytnik i tłumacz' },
+      el('div', { class: 'cz-top' }, el('button', { type: 'button', class: 'cz-back', 'aria-label': 'Wróć', onclick: function () { history.back(); } }, '←'),
+        el('div', {}, el('b', {}, 'Czytnik i tłumacz'), el('small', {}, 'menu, etykiety, napisy'))),
+      el('div', { class: 'cz-in' },
+        el('p', {}, 'Zrób wyraźne zdjęcie z bliska. Po chwili zobaczysz tłumaczenie na polski.'),
+        el('button', { type: 'button', class: 'cz-btn main', onclick: function () { cam.click(); } }, '📷 Zrób zdjęcie'),
+        el('button', { type: 'button', class: 'cz-btn', onclick: function () { pic.click(); } }, '🖼️ Wybierz z galerii'), cam, pic,
+        el('p', {}, 'Ostrzegaj mnie przed:'), chips, out,
+        el('p', {}, el('b', {}, 'Tłumacz')), txt, mic,
+        el('div', { class: 'cz-two' },
+          el('button', { type: 'button', class: 'cz-btn', onclick: function () { text(txt.value, 'pl'); } }, 'Na polski'),
+          el('button', { type: 'button', class: 'cz-btn', onclick: function () { text(txt.value, 'en'); } }, 'Na angielski')),
+        el('p', { class: 'cz-note' }, 'Potrzebny internet. Zdjęcie i tekst są wysyłane do usługi Cloudflare, która je czyta i tłumaczy. Tłumaczenie robi sztuczna inteligencja i może się mylić. Brak ostrzeżenia nie znaczy, że produkt jest bezpieczny – przy alergii lub celiakii sprawdź etykietę albo zapytaj obsługę.')));
+    last = null;
+    document.body.appendChild(overlay);
+    document.body.style.overflow = 'hidden';
+    history.pushState({ cz: 1 }, '');
+  }
+
+  function close() {
+    if (!overlay) return;
+    overlay.remove(); overlay = null; document.body.style.overflow = '';
+    if (window.speechSynthesis) speechSynthesis.cancel();
+  }
+  window.addEventListener('popstate', close);
+  window.addEventListener('hashchange', close);
+
+  function say(msg) { out.textContent = ''; out.appendChild(el('p', { class: 'cz-item' }, msg)); out.scrollIntoView({ block: 'nearest' }); }
+
+  function send(form, wait) {
+    if (busy) return;
+    busy = true; last = null; say(wait);
+    var where = out;
+    fetch(URL_READ, { method: 'POST', body: form }).then(function (r) {
+      if (!r.ok) throw r.status;
+      return r.json();
+    }).then(function (d) {
+      busy = false; if (where !== out) return;
+      if (!d.pozycje.length) return say('Nie udało się nic odczytać. Zrób zdjęcie z bliska, prosto i przy dobrym świetle.');
+      d.typed = form.has('text'); last = d; show(d);
+    }).catch(function (e) {
+      busy = false; if (where !== out) return;
+      say(e === 429 ? 'Za dużo prób naraz. Poczekaj minutę.' : navigator.onLine === false ? 'Brak internetu.' : 'Nie udało się. Spróbuj za chwilę – możliwe też, że dzienny darmowy limit się skończył.');
+    });
+  }
+
+  function text(v, to) {
+    v = v.trim(); if (!v) return say('Najpierw wpisz albo powiedz zdanie.');
+    var f = new FormData(); f.append('text', v); f.append('to', to);
+    send(f, 'Tłumaczę…');
+  }
+
+  function photo(file) {
+    var img = new Image(), u = URL.createObjectURL(file);
+    img.onload = function () {
+      var k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(u);
+      c.toBlob(function (b) { var f = new FormData(); f.append('images', b, 'foto.jpg'); send(f, 'Czytam zdjęcie… to może potrwać kilkanaście sekund.'); }, 'image/jpeg', 0.85);
+    };
+    img.onerror = function () { URL.revokeObjectURL(u); say('Nie mogę otworzyć tego pliku. Wybierz zdjęcie.'); };
+    img.src = u;
+  }
+
+  function speak(t, lang) {
+    if (!window.speechSynthesis) return;
+    speechSynthesis.cancel();
+    var s = new SpeechSynthesisUtterance(t); s.lang = lang; s.rate = 0.9;
+    speechSynthesis.speak(s);
+  }
+
+  function found(item) {
+    var pl = item.pl.toLowerCase(), free = /bez ?gluten/.test(pl);
+    return warn.filter(function (t) { return item.t.indexOf(t) >= 0 || (WORDS[t].test(pl) && !(t === 'gluten' && free)); });
+  }
+
+  function show(d) {
+    out.textContent = '';
+    var code = (d.jezyk.kod || '').toLowerCase().slice(0, 2), toPl = code !== 'pl';
+    if (d.jezyk.nazwa) out.appendChild(el('p', {}, el('b', {}, 'Język: ' + d.jezyk.nazwa)));
+    d.pozycje.forEach(function (x) {
+      var w = d.typed ? [] : found(x), foreign = toPl ? x.o : x.pl, lang = toPl ? LANGS[code] || code : 'en-GB';
+      var box = el('div', { class: 'cz-item' }, el('i', {}, x.o), el('b', {}, x.pl), w.length ? el('span', { class: 'cz-warn' }, '⚠ może zawierać: ' + w.join(', ')) : null);
+      var bar = el('div', {}, el('button', { type: 'button', class: 'cz-mini', onclick: function () { speak(foreign, lang); } }, '🔊 Posłuchaj'));
+      if (app === 'english' && (toPl ? code === 'en' : true)) bar.appendChild(el('button', { type: 'button', class: 'cz-mini', onclick: function () {
+        var list = load(FISZKI, []);
+        if (!list.some(function (c) { return c.en === foreign; })) { list.push({ en: foreign, pl: toPl ? x.pl : x.o }); store(FISZKI, list.slice(-200)); }
+        this.textContent = '✓ W fiszkach';
+      } }, '⭐ Do fiszek'));
+      box.appendChild(bar); out.appendChild(box);
+    });
+    if (d.uciete) out.appendChild(el('p', { class: 'cz-note' }, 'Tekstu było dużo – pokazuję początek. Sfotografuj resztę osobno.'));
+    out.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
+
+  /* English: zapisane zwroty dołączają do talii fiszek */
+  if (app === 'english' && window.HP && HP.deck) {
+    var deck = HP.deck;
+    HP.deck = function (level) {
+      return deck(level).concat(load(FISZKI, []).map(function (c) { return { id: 'cz:' + c.en, lvl: level, en: c.en, pl: c.pl }; }));
+    };
+  }
+
+  var box = document.getElementById(CFG.box);
+  if (box) new MutationObserver(mount).observe(box, { childList: true });
+  window.addEventListener('hashchange', mount);
+  mount();
+})();
