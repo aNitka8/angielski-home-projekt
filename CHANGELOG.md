@@ -3,6 +3,9 @@
 Każdy etap ma w Git swój znacznik (tag), więc można wrócić do dowolnego z nich:
 `git checkout v0.2` (a potem `git checkout main`, żeby wrócić do najnowszej wersji).
 
+## v0.23.0 (17.12.2026)
+- Folder „Na budowie”: rozmowy z ekipą (ukraiński, rosyjski, angielski), hasła BHP, słownik obrazkowy domu, skróty z rysunków, kalkulator materiałów, przelicznik miar, notatki ze zdjęciem.
+
 ## v0.22.0 (17.12.2026)
 - W podróży: SOS (10 zdań w 12 językach, bez internetu), Moje zdania, przelicznik walut (kursy NBP), angielski na budowie.
 

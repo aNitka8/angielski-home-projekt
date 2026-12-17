@@ -27,7 +27,7 @@
   var KEY = 'czytnik-' + app, FISZKI = 'czytnik-fiszki';
   function load(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
   function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
-  var warn = load(KEY, CFG.warn), last = null, overlay = null, out = null, busy = false, rec = null;
+  var warn = load(KEY, CFG.warn), last = null, overlay = null, stack = [], out = null, busy = false, rec = null;
 
   function el(tag, props) {
     var e = document.createElement(tag);
@@ -83,6 +83,7 @@
       el('div', { class: 'cz-top' }, el('button', { type: 'button', class: 'cz-back', 'aria-label': 'Wróć', onclick: function () { history.back(); } }, '←'),
         el('div', {}, el('b', {}, title), el('small', {}, sub))),
       body);
+    stack.push(overlay);
     document.body.appendChild(overlay);
     document.body.style.overflow = 'hidden';
     history.pushState({ cz: 1 }, '');
@@ -172,11 +173,12 @@
   function close() {
     if (!overlay) return;
     if (rec) { rec.abort(); rec = null; }
-    overlay.remove(); overlay = null; document.body.style.overflow = '';
+    stack.pop().remove(); overlay = stack[stack.length - 1] || null;
+    if (!overlay) document.body.style.overflow = '';
     if (window.speechSynthesis) speechSynthesis.cancel();
   }
   window.addEventListener('popstate', close);
-  window.addEventListener('hashchange', close);
+  window.addEventListener('hashchange', function () { while (overlay) close(); });
 
   function say(msg) { out.textContent = ''; out.appendChild(el('p', { class: 'cz-item' }, msg)); out.scrollIntoView({ block: 'nearest' }); }
 

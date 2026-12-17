@@ -144,7 +144,7 @@
     }).catch(function () {});
   }
 
-  function site() {
+  function vocabulary() {
     var el = C.el, body = el('div', { class: 'cz-in' }, el('p', {}, 'Słówka i zdania dla kierownika budowy i projektanta. Działa bez internetu.'));
     Object.keys(BUD).forEach(function (title, n) {
       var box = el('details', {}, el('summary', { class: 'cz-btn' }, title));
@@ -160,8 +160,10 @@
       });
       body.appendChild(box);
     });
-    C.frame('Angielski na budowie', 'projekt, budowa, odbiór', body);
+    C.frame('Słówka i zdania', 'projekt, budowa, odbiór', body);
   }
+
+  function site() { window.BUDOWA(C, item, vocabulary); }
 
   window.PODROZ = {
     buttons: function (el) {
