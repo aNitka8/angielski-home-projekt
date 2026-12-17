@@ -3,6 +3,9 @@
 Każdy etap ma w Git swój znacznik (tag), więc można wrócić do dowolnego z nich:
 `git checkout v0.2` (a potem `git checkout main`, żeby wrócić do najnowszej wersji).
 
+## v0.22.0 (17.12.2026)
+- W podróży: SOS (10 zdań w 12 językach, bez internetu), Moje zdania, przelicznik walut (kursy NBP), angielski na budowie.
+
 ## v0.21.0 (17.12.2026)
 - Tłumacz: wyraźny żółty przycisk „Przetłumacz” w ramce.
 

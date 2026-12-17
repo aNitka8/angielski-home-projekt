@@ -50,7 +50,7 @@
     '.cz-chips{display:flex;flex-wrap:wrap;gap:6px}.cz-chip{border:1px solid rgba(28,111,122,.4);background:#fff;color:#14302f;border-radius:20px;padding:5px 12px;font:inherit;cursor:pointer}.cz-chip.on{background:#1c6f7a;color:#fff}' +
     '.cz textarea{width:100%;box-sizing:border-box;border-radius:14px;border:1px solid rgba(28,111,122,.35);padding:10px;font:inherit;background:#fff;color:#14302f;min-height:64px}' +
     '.cz-two{display:flex;gap:8px}.cz-item{background:#fff;border-radius:14px;padding:10px 12px;margin:8px 0}.cz-item i{display:block;font-style:normal;color:#56706f}.cz-item b{display:block}.cz-warn{color:#a33a10;font-weight:700}' +
-    '.cz-mini{border:1px solid rgba(28,111,122,.35);background:#fff;color:#14302f;border-radius:20px;padding:3px 11px;margin:6px 6px 0 0;font:inherit;font-size:.9rem;cursor:pointer}.cz-note{font-size:.86rem;color:#4d6664}.cz-duo{display:block;cursor:default}.cz-duo .cz-two{margin-top:8px}.cz-duo .cz-btn{margin:0;flex:1}.cz-big{padding:22px;font-size:1.2rem}.cz-btn.cz-go{background:#f2b705;color:#17211f;border:3px solid #0b4f58;padding:18px;font-size:1.15rem;box-shadow:0 4px 14px rgba(11,79,88,.3)}.cz-said b{font-size:1.5rem;line-height:1.3}.cz-heard{color:#56706f;min-height:1.4em}.cz-say{display:block;margin-top:4px;color:#1c6f7a;font-size:1.1rem}.cz-pick{display:block;font-weight:700;margin:4px 0 8px}.cz-lang{font:inherit;padding:8px 12px;border-radius:12px;border:1px solid rgba(28,111,122,.4);background:#fff;color:#14302f}';
+    '.cz-mini{border:1px solid rgba(28,111,122,.35);background:#fff;color:#14302f;border-radius:20px;padding:3px 11px;margin:6px 6px 0 0;font:inherit;font-size:.9rem;cursor:pointer}.cz-note{font-size:.86rem;color:#4d6664}.cz-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.cz-grid .cz-btn{margin:0}.cz-num{display:block;width:100%;box-sizing:border-box;font:700 1.6rem inherit;font-family:inherit;padding:12px;border-radius:14px;border:2px solid #1c6f7a!important;background:#fff!important;color:#14302f!important}.cz summary{list-style:none}.cz-duo{display:block;cursor:default}.cz-duo .cz-two{margin-top:8px}.cz-duo .cz-btn{margin:0;flex:1}.cz-big{padding:22px;font-size:1.2rem}.cz-btn.cz-go{background:#f2b705;color:#17211f;border:3px solid #0b4f58;padding:18px;font-size:1.15rem;box-shadow:0 4px 14px rgba(11,79,88,.3)}.cz-said b{font-size:1.5rem;line-height:1.3}.cz-heard{color:#56706f;min-height:1.4em}.cz-say{display:block;margin-top:4px;color:#1c6f7a;font-size:1.1rem}.cz-pick{display:block;font-weight:700;margin:4px 0 8px}.cz-lang{font:inherit;padding:8px 12px;border-radius:12px;border:1px solid rgba(28,111,122,.4);background:#fff;color:#14302f}';
   document.head.appendChild(el('style', {}, css));
 
   /* English: karta z dwoma przyciskami – czytnik (zdjęcie) i tłumacz głosowy */
@@ -59,7 +59,8 @@
       el('div', {}, el('b', {}, 'Tłumacz w podróży'), el('small', {}, 'Powiedz coś po polsku – zobaczysz to ' + (app === 'english' ? 'po angielsku, niemiecku, włosku i w innych językach' : 'po angielsku') + '. Albo zrób zdjęcie menu czy napisu.')),
       el('div', { class: 'cz-two' },
         el('button', { type: 'button', class: 'cz-btn main', id: 'czTalk', onclick: talk }, '🎙️ Mówię'),
-        el('button', { type: 'button', class: 'cz-btn', id: 'czPhoto', onclick: open }, '📷 Zdjęcie')));
+        el('button', { type: 'button', class: 'cz-btn', id: 'czPhoto', onclick: open }, '📷 Zdjęcie')),
+      app === 'english' && window.PODROZ ? window.PODROZ.buttons(el) : null);
     var hint = app === 'gluten' ? ' i ostrzegę przed glutenem.' : app === 'vege' ? ' i ostrzegę przed mięsem, nabiałem i jajkami.' : ' – i powiem, jak to wymówić.';
     return el('button', { class: 'cz-card', id: 'czCard', type: 'button', onclick: open },
       el('span', { class: 'i' }, '📷'),
@@ -240,6 +241,11 @@
         if (!list.some(function (c) { return c.en === foreign; })) { list.push({ en: foreign, pl: toPl ? x.pl : x.o }); store(FISZKI, list.slice(-200)); }
         this.textContent = '✓ W fiszkach';
       } }, '⭐ Do fiszek'));
+      if (app === 'english' && d.typed && !toPl) bar.appendChild(el('button', { type: 'button', class: 'cz-mini', onclick: function () {
+        var list = load('czytnik-zapisane', []).filter(function (s) { return s.pl !== x.pl || s.o !== x.o; });
+        list.push({ o: x.o, pl: x.pl, w: x.w || '', lang: d.to }); store('czytnik-zapisane', list.slice(-200));
+        this.textContent = '✓ Zapisane';
+      } }, '💾 Zapisz na wyjazd'));
       box.appendChild(bar); out.appendChild(box);
     });
     if (d.typed && !toPl) {
@@ -260,6 +266,7 @@
   }
 
   var box = document.getElementById(CFG.box);
+  if (app === 'english') window.CZYTNIK = { el: el, frame: frame, speak: speak, load: load, store: store, TALK: TALK };
   if (box) new MutationObserver(mount).observe(box, { childList: true });
   window.addEventListener('hashchange', mount);
   mount();
