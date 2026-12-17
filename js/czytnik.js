@@ -24,7 +24,7 @@
   var KEY = 'czytnik-' + app, FISZKI = 'czytnik-fiszki';
   function load(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
   function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
-  var warn = load(KEY, CFG.warn), last = null, overlay = null, out = null, busy = false;
+  var warn = load(KEY, CFG.warn), last = null, overlay = null, out = null, busy = false, rec = null;
 
   function el(tag, props) {
     var e = document.createElement(tag);
@@ -47,10 +47,16 @@
     '.cz-chips{display:flex;flex-wrap:wrap;gap:6px}.cz-chip{border:1px solid rgba(28,111,122,.4);background:#fff;color:#14302f;border-radius:20px;padding:5px 12px;font:inherit;cursor:pointer}.cz-chip.on{background:#1c6f7a;color:#fff}' +
     '.cz textarea{width:100%;box-sizing:border-box;border-radius:14px;border:1px solid rgba(28,111,122,.35);padding:10px;font:inherit;background:#fff;color:#14302f;min-height:64px}' +
     '.cz-two{display:flex;gap:8px}.cz-item{background:#fff;border-radius:14px;padding:10px 12px;margin:8px 0}.cz-item i{display:block;font-style:normal;color:#56706f}.cz-item b{display:block}.cz-warn{color:#a33a10;font-weight:700}' +
-    '.cz-mini{border:1px solid rgba(28,111,122,.35);background:#fff;color:#14302f;border-radius:20px;padding:3px 11px;margin:6px 6px 0 0;font:inherit;font-size:.9rem;cursor:pointer}.cz-note{font-size:.86rem;color:#4d6664}';
+    '.cz-mini{border:1px solid rgba(28,111,122,.35);background:#fff;color:#14302f;border-radius:20px;padding:3px 11px;margin:6px 6px 0 0;font:inherit;font-size:.9rem;cursor:pointer}.cz-note{font-size:.86rem;color:#4d6664}.cz-duo{display:block;cursor:default}.cz-duo .cz-two{margin-top:8px}.cz-duo .cz-btn{margin:0;flex:1}.cz-big{padding:22px;font-size:1.2rem}.cz-said b{font-size:1.5rem;line-height:1.3}.cz-heard{color:#56706f;min-height:1.4em}';
   document.head.appendChild(el('style', {}, css));
 
+  /* English: karta z dwoma przyciskami – czytnik (zdjęcie) i tłumacz głosowy */
   function card() {
+    if (app === 'english') return el('div', { class: 'cz-card cz-duo', id: 'czCard' },
+      el('div', {}, el('b', {}, 'Tłumacz w podróży'), el('small', {}, 'Powiedz coś po polsku – zobaczysz i usłyszysz to po angielsku. Albo zrób zdjęcie menu czy napisu.')),
+      el('div', { class: 'cz-two' },
+        el('button', { type: 'button', class: 'cz-btn main', id: 'czTalk', onclick: talk }, '🎙️ Mówię'),
+        el('button', { type: 'button', class: 'cz-btn', id: 'czPhoto', onclick: open }, '📷 Zdjęcie')));
     var hint = app === 'gluten' ? ' i ostrzegę przed glutenem.' : app === 'vege' ? ' i ostrzegę przed mięsem, nabiałem i jajkami.' : ' – i powiem, jak to wymówić.';
     return el('button', { class: 'cz-card', id: 'czCard', type: 'button', onclick: open },
       el('span', { class: 'i' }, '📷'),
@@ -65,6 +71,54 @@
     if (!here) { if (c) c.remove(); return; }
     if (c || !box.firstElementChild) return;
     box.insertBefore(card(), box.firstElementChild.nextSibling);
+  }
+
+  function frame(title, sub, body) {
+    last = null;
+    overlay = el('div', { class: 'cz', role: 'dialog', 'aria-label': title },
+      el('div', { class: 'cz-top' }, el('button', { type: 'button', class: 'cz-back', 'aria-label': 'Wróć', onclick: function () { history.back(); } }, '←'),
+        el('div', {}, el('b', {}, title), el('small', {}, sub))),
+      body);
+    document.body.appendChild(overlay);
+    document.body.style.overflow = 'hidden';
+    history.pushState({ cz: 1 }, '');
+  }
+
+  function talk() {
+    if (overlay) return;
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    var heard = el('p', { class: 'cz-heard', 'aria-live': 'polite' });
+    var txt = el('textarea', { placeholder: 'Możesz też wpisać zdanie po polsku', 'aria-label': 'Zdanie po polsku' });
+    out = el('div', { 'aria-live': 'polite' });
+    function listen(btn, label, from, to) {
+      if (!SR) { heard.textContent = 'Ta przeglądarka nie słyszy mowy. Wpisz zdanie poniżej albo otwórz aplikację w Chrome.'; return; }
+      if (rec) { rec.stop(); return; }
+      if (window.speechSynthesis) speechSynthesis.cancel();
+      var r = rec = new SR(), words = '', failed = '';
+      r.lang = from; r.interimResults = true;
+      btn.textContent = '🔴 Słucham… (dotknij, gdy skończysz)';
+      r.onresult = function (e) { words = Array.prototype.map.call(e.results, function (x) { return x[0].transcript; }).join(''); heard.textContent = words; };
+      r.onerror = function (e) { failed = e.error; };
+      r.onend = function () {
+        btn.textContent = label; if (rec === r) rec = null;
+        if (!overlay) return;
+        if (words.trim()) { heard.textContent = ''; text(words, to); }
+        else heard.textContent = failed === 'not-allowed' ? 'Zezwól aplikacji na mikrofon (kłódka obok adresu strony).' : failed === 'network' ? 'Brak internetu.' : 'Nic nie usłyszałam. Spróbuj jeszcze raz.';
+      };
+      heard.textContent = '';
+      try { r.start(); } catch (e) { rec = null; btn.textContent = label; }
+    }
+    function mic(label, from, to, cls) {
+      var b = el('button', { type: 'button', class: 'cz-btn ' + cls, onclick: function () { listen(b, label, from, to); } }, label);
+      return b;
+    }
+    frame('Tłumacz', 'mówisz – a ja tłumaczę', el('div', { class: 'cz-in' },
+      el('p', {}, 'Dotknij, powiedz zdanie i poczekaj chwilę. Tłumaczenie pokaże się dużymi literami – możesz je pokazać rozmówcy.'),
+      mic('🎙️ Mówię po polsku', 'pl-PL', 'en', 'main cz-big'),
+      mic('👂 Ktoś mówi po angielsku', 'en-GB', 'pl', ''),
+      heard, out, txt,
+      el('button', { type: 'button', class: 'cz-btn', onclick: function () { heard.textContent = ''; text(txt.value, 'en'); } }, 'Przetłumacz na angielski'),
+      el('p', { class: 'cz-note' }, 'Potrzebny internet. Nagranie zamienia na tekst usługa przeglądarki (np. Google), a tekst tłumaczy sztuczna inteligencja w Cloudflare. Może się mylić.')));
   }
 
   function open() {
@@ -89,9 +143,7 @@
       r.onend = function () { mic.textContent = '🎙️ Powiedz po polsku'; };
       try { r.start(); } catch (e) {}
     } }, '🎙️ Powiedz po polsku');
-    overlay = el('div', { class: 'cz', role: 'dialog', 'aria-label': 'Czytnik i tłumacz' },
-      el('div', { class: 'cz-top' }, el('button', { type: 'button', class: 'cz-back', 'aria-label': 'Wróć', onclick: function () { history.back(); } }, '←'),
-        el('div', {}, el('b', {}, 'Czytnik i tłumacz'), el('small', {}, 'menu, etykiety, napisy'))),
+    frame('Czytnik i tłumacz', 'menu, etykiety, napisy',
       el('div', { class: 'cz-in' },
         el('p', {}, 'Zrób wyraźne zdjęcie z bliska. Po chwili zobaczysz tłumaczenie na polski.'),
         el('button', { type: 'button', class: 'cz-btn main', onclick: function () { cam.click(); } }, '📷 Zrób zdjęcie'),
@@ -102,14 +154,11 @@
           el('button', { type: 'button', class: 'cz-btn', onclick: function () { text(txt.value, 'pl'); } }, 'Na polski'),
           el('button', { type: 'button', class: 'cz-btn', onclick: function () { text(txt.value, 'en'); } }, 'Na angielski')),
         el('p', { class: 'cz-note' }, 'Potrzebny internet. Zdjęcie i tekst są wysyłane do usługi Cloudflare, która je czyta i tłumaczy. Tłumaczenie robi sztuczna inteligencja i może się mylić. Brak ostrzeżenia nie znaczy, że produkt jest bezpieczny – przy alergii lub celiakii sprawdź etykietę albo zapytaj obsługę.')));
-    last = null;
-    document.body.appendChild(overlay);
-    document.body.style.overflow = 'hidden';
-    history.pushState({ cz: 1 }, '');
   }
 
   function close() {
     if (!overlay) return;
+    if (rec) { rec.abort(); rec = null; }
     overlay.remove(); overlay = null; document.body.style.overflow = '';
     if (window.speechSynthesis) speechSynthesis.cancel();
   }
@@ -169,10 +218,10 @@
   function show(d) {
     out.textContent = '';
     var code = (d.jezyk.kod || '').toLowerCase().slice(0, 2), toPl = code !== 'pl';
-    if (d.jezyk.nazwa) out.appendChild(el('p', {}, el('b', {}, 'Język: ' + d.jezyk.nazwa)));
+    if (d.jezyk.nazwa && !d.typed) out.appendChild(el('p', {}, el('b', {}, 'Język: ' + d.jezyk.nazwa)));
     d.pozycje.forEach(function (x) {
       var w = d.typed ? [] : found(x), foreign = toPl ? x.o : x.pl, lang = toPl ? LANGS[code] || code : 'en-GB';
-      var box = el('div', { class: 'cz-item' }, el('i', {}, x.o), el('b', {}, x.pl), w.length ? el('span', { class: 'cz-warn' }, '⚠ może zawierać: ' + w.join(', ')) : null);
+      var box = el('div', { class: 'cz-item' + (d.typed ? ' cz-said' : '') }, el('i', {}, x.o), el('b', {}, x.pl), w.length ? el('span', { class: 'cz-warn' }, '⚠ może zawierać: ' + w.join(', ')) : null);
       var bar = el('div', {}, el('button', { type: 'button', class: 'cz-mini', onclick: function () { speak(foreign, lang); } }, '🔊 Posłuchaj'));
       if (app === 'english' && (toPl ? code === 'en' : true)) bar.appendChild(el('button', { type: 'button', class: 'cz-mini', onclick: function () {
         var list = load(FISZKI, []);
@@ -181,6 +230,7 @@
       } }, '⭐ Do fiszek'));
       box.appendChild(bar); out.appendChild(box);
     });
+    if (d.typed && !toPl) speak(d.pozycje.map(function (x) { return x.pl; }).join(' '), 'en-GB');
     if (d.uciete) out.appendChild(el('p', { class: 'cz-note' }, 'Tekstu było dużo – pokazuję początek. Sfotografuj resztę osobno.'));
     out.scrollIntoView({ block: 'start', behavior: 'smooth' });
   }
