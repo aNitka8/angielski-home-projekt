@@ -50,7 +50,7 @@
     '.cz-chips{display:flex;flex-wrap:wrap;gap:6px}.cz-chip{border:1px solid rgba(28,111,122,.4);background:#fff;color:#14302f;border-radius:20px;padding:5px 12px;font:inherit;cursor:pointer}.cz-chip.on{background:#1c6f7a;color:#fff}' +
     '.cz textarea{width:100%;box-sizing:border-box;border-radius:14px;border:1px solid rgba(28,111,122,.35);padding:10px;font:inherit;background:#fff;color:#14302f;min-height:64px}' +
     '.cz-two{display:flex;gap:8px}.cz-item{background:#fff;border-radius:14px;padding:10px 12px;margin:8px 0}.cz-item i{display:block;font-style:normal;color:#56706f}.cz-item b{display:block}.cz-warn{color:#a33a10;font-weight:700}' +
-    '.cz-mini{border:1px solid rgba(28,111,122,.35);background:#fff;color:#14302f;border-radius:20px;padding:3px 11px;margin:6px 6px 0 0;font:inherit;font-size:.9rem;cursor:pointer}.cz-note{font-size:.86rem;color:#4d6664}.cz-duo{display:block;cursor:default}.cz-duo .cz-two{margin-top:8px}.cz-duo .cz-btn{margin:0;flex:1}.cz-big{padding:22px;font-size:1.2rem}.cz-said b{font-size:1.5rem;line-height:1.3}.cz-heard{color:#56706f;min-height:1.4em}.cz-say{display:block;margin-top:4px;color:#1c6f7a;font-size:1.1rem}.cz-pick{display:block;font-weight:700;margin:4px 0 8px}.cz-lang{font:inherit;padding:8px 12px;border-radius:12px;border:1px solid rgba(28,111,122,.4);background:#fff;color:#14302f}';
+    '.cz-mini{border:1px solid rgba(28,111,122,.35);background:#fff;color:#14302f;border-radius:20px;padding:3px 11px;margin:6px 6px 0 0;font:inherit;font-size:.9rem;cursor:pointer}.cz-note{font-size:.86rem;color:#4d6664}.cz-duo{display:block;cursor:default}.cz-duo .cz-two{margin-top:8px}.cz-duo .cz-btn{margin:0;flex:1}.cz-big{padding:22px;font-size:1.2rem}.cz-btn.cz-go{background:#f2b705;color:#17211f;border:3px solid #0b4f58;padding:18px;font-size:1.15rem;box-shadow:0 4px 14px rgba(11,79,88,.3)}.cz-said b{font-size:1.5rem;line-height:1.3}.cz-heard{color:#56706f;min-height:1.4em}.cz-say{display:block;margin-top:4px;color:#1c6f7a;font-size:1.1rem}.cz-pick{display:block;font-weight:700;margin:4px 0 8px}.cz-lang{font:inherit;padding:8px 12px;border-radius:12px;border:1px solid rgba(28,111,122,.4);background:#fff;color:#14302f}';
   document.head.appendChild(el('style', {}, css));
 
   /* English: karta z dwoma przyciskami – czytnik (zdjęcie) i tłumacz głosowy */
@@ -118,8 +118,8 @@
     }
     var mine = el('button', { type: 'button', class: 'cz-btn main cz-big', onclick: function () { listen(mine, 'pl-PL', L[0]); } }, '🎙️ Mówię po polsku');
     var theirs = el('button', { type: 'button', class: 'cz-btn', onclick: function () { listen(theirs, L[3], 'pl'); } });
-    var send2 = el('button', { type: 'button', class: 'cz-btn', onclick: function () { heard.textContent = ''; text(txt.value, L[0]); } });
-    function labels() { theirs.textContent = '👂 Ktoś mówi ' + L[2]; send2.textContent = 'Przetłumacz na ' + L[1]; }
+    var send2 = el('button', { type: 'button', class: 'cz-btn cz-go', onclick: function () { heard.textContent = ''; text(txt.value, L[0]); } });
+    function labels() { theirs.textContent = '👂 Ktoś mówi ' + L[2]; send2.textContent = '👉 PRZETŁUMACZ na ' + L[1]; }
     pick.addEventListener('change', function () {
       L = TALK.filter(function (x) { return x[0] === pick.value; })[0];
       store('czytnik-jezyk', L[0]); labels(); out.textContent = ''; heard.textContent = '';
