@@ -23,7 +23,7 @@
   var LANGS = { en: 'en-GB', de: 'de-DE', it: 'it-IT', es: 'es-ES', fr: 'fr-FR', cs: 'cs-CZ', sk: 'sk-SK', hr: 'hr-HR', el: 'el-GR', pt: 'pt-PT', ka: 'ka-GE', hy: 'hy-AM', nl: 'nl-NL', sv: 'sv-SE', da: 'da-DK', no: 'nb-NO', hu: 'hu-HU', tr: 'tr-TR', uk: 'uk-UA', ru: 'ru-RU', bg: 'bg-BG', ro: 'ro-RO', sl: 'sl-SI', ja: 'ja-JP', zh: 'zh-CN', ar: 'ar-SA', pl: 'pl-PL' };
   /* języki tłumacza (English): kod, nazwa, „po …”, głos */
   var TALK = [['en', 'angielski', 'po angielsku', 'en-GB'], ['de', 'niemiecki', 'po niemiecku', 'de-DE'], ['fr', 'francuski', 'po francusku', 'fr-FR'], ['it', 'włoski', 'po włosku', 'it-IT'],
-    ['uk', 'ukraiński', 'po ukraińsku', 'uk-UA'], ['ru', 'rosyjski', 'po rosyjsku', 'ru-RU'], ['zh', 'chiński', 'po chińsku', 'zh-CN'], ['ka', 'gruziński', 'po gruzińsku', 'ka-GE'], ['hy', 'armeński', 'po ormiańsku', 'hy-AM']];
+    ['hr', 'chorwacki', 'po chorwacku', 'hr-HR'], ['uk', 'ukraiński', 'po ukraińsku', 'uk-UA'], ['ru', 'rosyjski', 'po rosyjsku', 'ru-RU'], ['zh', 'chiński', 'po chińsku', 'zh-CN'], ['ka', 'gruziński', 'po gruzińsku', 'ka-GE'], ['hy', 'armeński', 'po ormiańsku', 'hy-AM']];
   var KEY = 'czytnik-' + app, FISZKI = 'czytnik-fiszki';
   function load(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
   function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
