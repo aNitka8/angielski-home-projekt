@@ -20,7 +20,10 @@
     ryby: /(^|[^a-ząćęłńóśźż])ryb|łoso|tuńczyk|dorsz|krewet|owoce morza|małż|kalmar|ośmiorn|anchois/,
     soja: /soj/, 'miód': /miód|miodu|miodem|miodow/, 'żelatyna': /żelatyn/, alkohol: /alkohol|wino|winem|piwo|rum($|[^a-ząćęłńóśźż])|wódk|likier/
   };
-  var LANGS = { en: 'en-GB', de: 'de-DE', it: 'it-IT', es: 'es-ES', fr: 'fr-FR', cs: 'cs-CZ', sk: 'sk-SK', hr: 'hr-HR', el: 'el-GR', pt: 'pt-PT', nl: 'nl-NL', sv: 'sv-SE', da: 'da-DK', no: 'nb-NO', hu: 'hu-HU', tr: 'tr-TR', uk: 'uk-UA', ru: 'ru-RU', bg: 'bg-BG', ro: 'ro-RO', sl: 'sl-SI', ja: 'ja-JP', zh: 'zh-CN', ar: 'ar-SA', pl: 'pl-PL' };
+  var LANGS = { en: 'en-GB', de: 'de-DE', it: 'it-IT', es: 'es-ES', fr: 'fr-FR', cs: 'cs-CZ', sk: 'sk-SK', hr: 'hr-HR', el: 'el-GR', pt: 'pt-PT', ka: 'ka-GE', hy: 'hy-AM', nl: 'nl-NL', sv: 'sv-SE', da: 'da-DK', no: 'nb-NO', hu: 'hu-HU', tr: 'tr-TR', uk: 'uk-UA', ru: 'ru-RU', bg: 'bg-BG', ro: 'ro-RO', sl: 'sl-SI', ja: 'ja-JP', zh: 'zh-CN', ar: 'ar-SA', pl: 'pl-PL' };
+  /* języki tłumacza (English): kod, nazwa, „po …”, głos */
+  var TALK = [['en', 'angielski', 'po angielsku', 'en-GB'], ['de', 'niemiecki', 'po niemiecku', 'de-DE'], ['fr', 'francuski', 'po francusku', 'fr-FR'], ['it', 'włoski', 'po włosku', 'it-IT'],
+    ['uk', 'ukraiński', 'po ukraińsku', 'uk-UA'], ['ru', 'rosyjski', 'po rosyjsku', 'ru-RU'], ['zh', 'chiński', 'po chińsku', 'zh-CN'], ['ka', 'gruziński', 'po gruzińsku', 'ka-GE'], ['hy', 'armeński', 'po ormiańsku', 'hy-AM']];
   var KEY = 'czytnik-' + app, FISZKI = 'czytnik-fiszki';
   function load(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
   function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -47,13 +50,13 @@
     '.cz-chips{display:flex;flex-wrap:wrap;gap:6px}.cz-chip{border:1px solid rgba(28,111,122,.4);background:#fff;color:#14302f;border-radius:20px;padding:5px 12px;font:inherit;cursor:pointer}.cz-chip.on{background:#1c6f7a;color:#fff}' +
     '.cz textarea{width:100%;box-sizing:border-box;border-radius:14px;border:1px solid rgba(28,111,122,.35);padding:10px;font:inherit;background:#fff;color:#14302f;min-height:64px}' +
     '.cz-two{display:flex;gap:8px}.cz-item{background:#fff;border-radius:14px;padding:10px 12px;margin:8px 0}.cz-item i{display:block;font-style:normal;color:#56706f}.cz-item b{display:block}.cz-warn{color:#a33a10;font-weight:700}' +
-    '.cz-mini{border:1px solid rgba(28,111,122,.35);background:#fff;color:#14302f;border-radius:20px;padding:3px 11px;margin:6px 6px 0 0;font:inherit;font-size:.9rem;cursor:pointer}.cz-note{font-size:.86rem;color:#4d6664}.cz-duo{display:block;cursor:default}.cz-duo .cz-two{margin-top:8px}.cz-duo .cz-btn{margin:0;flex:1}.cz-big{padding:22px;font-size:1.2rem}.cz-said b{font-size:1.5rem;line-height:1.3}.cz-heard{color:#56706f;min-height:1.4em}';
+    '.cz-mini{border:1px solid rgba(28,111,122,.35);background:#fff;color:#14302f;border-radius:20px;padding:3px 11px;margin:6px 6px 0 0;font:inherit;font-size:.9rem;cursor:pointer}.cz-note{font-size:.86rem;color:#4d6664}.cz-duo{display:block;cursor:default}.cz-duo .cz-two{margin-top:8px}.cz-duo .cz-btn{margin:0;flex:1}.cz-big{padding:22px;font-size:1.2rem}.cz-said b{font-size:1.5rem;line-height:1.3}.cz-heard{color:#56706f;min-height:1.4em}.cz-say{display:block;margin-top:4px;color:#1c6f7a;font-size:1.1rem}.cz-pick{display:block;font-weight:700;margin:4px 0 8px}.cz-lang{font:inherit;padding:8px 12px;border-radius:12px;border:1px solid rgba(28,111,122,.4);background:#fff;color:#14302f}';
   document.head.appendChild(el('style', {}, css));
 
   /* English: karta z dwoma przyciskami – czytnik (zdjęcie) i tłumacz głosowy */
   function card() {
     if (app === 'english') return el('div', { class: 'cz-card cz-duo', id: 'czCard' },
-      el('div', {}, el('b', {}, 'Tłumacz w podróży'), el('small', {}, 'Powiedz coś po polsku – zobaczysz i usłyszysz to po angielsku. Albo zrób zdjęcie menu czy napisu.')),
+      el('div', {}, el('b', {}, 'Tłumacz w podróży'), el('small', {}, 'Powiedz coś po polsku – zobaczysz to ' + (app === 'english' ? 'po angielsku, niemiecku, włosku i w innych językach' : 'po angielsku') + '. Albo zrób zdjęcie menu czy napisu.')),
       el('div', { class: 'cz-two' },
         el('button', { type: 'button', class: 'cz-btn main', id: 'czTalk', onclick: talk }, '🎙️ Mówię'),
         el('button', { type: 'button', class: 'cz-btn', id: 'czPhoto', onclick: open }, '📷 Zdjęcie')));
@@ -89,14 +92,19 @@
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     var heard = el('p', { class: 'cz-heard', 'aria-live': 'polite' });
     var txt = el('textarea', { placeholder: 'Możesz też wpisać zdanie po polsku', 'aria-label': 'Zdanie po polsku' });
+    var saved = load('czytnik-jezyk', 'en');
+    var L = TALK.filter(function (x) { return app === 'english' && x[0] === saved; })[0] || TALK[0];
+    var pick = el('select', { class: 'cz-lang', 'aria-label': 'Język rozmówcy' });
+    TALK.forEach(function (x) { pick.appendChild(el('option', { value: x[0] }, x[1])); });
+    pick.value = L[0];
     out = el('div', { 'aria-live': 'polite' });
-    function listen(btn, label, from, to) {
+    function listen(btn, from, to) {
       if (!SR) { heard.textContent = 'Ta przeglądarka nie słyszy mowy. Wpisz zdanie poniżej albo otwórz aplikację w Chrome.'; return; }
       if (rec) { rec.stop(); return; }
       if (window.speechSynthesis) speechSynthesis.cancel();
       var r = rec = new SR(), words = '', failed = '';
       r.lang = from; r.interimResults = true;
-      btn.textContent = '🔴 Słucham… (dotknij, gdy skończysz)';
+      var label = btn.textContent; btn.textContent = '🔴 Słucham… (dotknij, gdy skończysz)';
       r.onresult = function (e) { words = Array.prototype.map.call(e.results, function (x) { return x[0].transcript; }).join(''); heard.textContent = words; };
       r.onerror = function (e) { failed = e.error; };
       r.onend = function () {
@@ -108,16 +116,20 @@
       heard.textContent = '';
       try { r.start(); } catch (e) { rec = null; btn.textContent = label; }
     }
-    function mic(label, from, to, cls) {
-      var b = el('button', { type: 'button', class: 'cz-btn ' + cls, onclick: function () { listen(b, label, from, to); } }, label);
-      return b;
-    }
+    var mine = el('button', { type: 'button', class: 'cz-btn main cz-big', onclick: function () { listen(mine, 'pl-PL', L[0]); } }, '🎙️ Mówię po polsku');
+    var theirs = el('button', { type: 'button', class: 'cz-btn', onclick: function () { listen(theirs, L[3], 'pl'); } });
+    var send2 = el('button', { type: 'button', class: 'cz-btn', onclick: function () { heard.textContent = ''; text(txt.value, L[0]); } });
+    function labels() { theirs.textContent = '👂 Ktoś mówi ' + L[2]; send2.textContent = 'Przetłumacz na ' + L[1]; }
+    pick.addEventListener('change', function () {
+      L = TALK.filter(function (x) { return x[0] === pick.value; })[0];
+      store('czytnik-jezyk', L[0]); labels(); out.textContent = ''; heard.textContent = '';
+      if (rec) rec.abort();
+    });
+    labels();
     frame('Tłumacz', 'mówisz – a ja tłumaczę', el('div', { class: 'cz-in' },
       el('p', {}, 'Dotknij, powiedz zdanie i poczekaj chwilę. Tłumaczenie pokaże się dużymi literami – możesz je pokazać rozmówcy.'),
-      mic('🎙️ Mówię po polsku', 'pl-PL', 'en', 'main cz-big'),
-      mic('👂 Ktoś mówi po angielsku', 'en-GB', 'pl', ''),
-      heard, out, txt,
-      el('button', { type: 'button', class: 'cz-btn', onclick: function () { heard.textContent = ''; text(txt.value, 'en'); } }, 'Przetłumacz na angielski'),
+      app === 'english' ? el('label', { class: 'cz-pick' }, 'Język rozmówcy: ', pick) : null,
+      mine, theirs, heard, out, txt, send2,
       el('p', { class: 'cz-note' }, 'Potrzebny internet. Nagranie zamienia na tekst usługa przeglądarki (np. Google), a tekst tłumaczy sztuczna inteligencja w Cloudflare. Może się mylić.')));
   }
 
@@ -167,7 +179,7 @@
 
   function say(msg) { out.textContent = ''; out.appendChild(el('p', { class: 'cz-item' }, msg)); out.scrollIntoView({ block: 'nearest' }); }
 
-  function send(form, wait) {
+  function send(form, wait, to) {
     if (busy) return;
     busy = true; last = null; say(wait);
     var where = out;
@@ -177,7 +189,7 @@
     }).then(function (d) {
       busy = false; if (where !== out) return;
       if (!d.pozycje.length) return say('Nie udało się nic odczytać. Zrób zdjęcie z bliska, prosto i przy dobrym świetle.');
-      d.typed = form.has('text'); last = d; show(d);
+      d.typed = form.has('text'); d.to = to || 'pl'; last = d; show(d);
     }).catch(function (e) {
       busy = false; if (where !== out) return;
       say(e === 429 ? 'Za dużo prób naraz. Poczekaj minutę.' : navigator.onLine === false ? 'Brak internetu.' : 'Nie udało się. Spróbuj za chwilę – możliwe też, że dzienny darmowy limit się skończył.');
@@ -187,7 +199,7 @@
   function text(v, to) {
     v = v.trim(); if (!v) return say('Najpierw wpisz albo powiedz zdanie.');
     var f = new FormData(); f.append('text', v); f.append('to', to);
-    send(f, 'Tłumaczę…');
+    send(f, 'Tłumaczę…', to);
   }
 
   function photo(file) {
@@ -217,20 +229,24 @@
 
   function show(d) {
     out.textContent = '';
-    var code = (d.jezyk.kod || '').toLowerCase().slice(0, 2), toPl = code !== 'pl';
+    var code = (d.jezyk.kod || '').toLowerCase().slice(0, 2), toPl = d.typed ? d.to === 'pl' : code !== 'pl';
     if (d.jezyk.nazwa && !d.typed) out.appendChild(el('p', {}, el('b', {}, 'Język: ' + d.jezyk.nazwa)));
     d.pozycje.forEach(function (x) {
-      var w = d.typed ? [] : found(x), foreign = toPl ? x.o : x.pl, lang = toPl ? LANGS[code] || code : 'en-GB';
-      var box = el('div', { class: 'cz-item' + (d.typed ? ' cz-said' : '') }, el('i', {}, x.o), el('b', {}, x.pl), w.length ? el('span', { class: 'cz-warn' }, '⚠ może zawierać: ' + w.join(', ')) : null);
+      var w = d.typed ? [] : found(x), foreign = toPl ? x.o : x.pl, fc = toPl ? code : d.typed ? d.to : 'en', lang = LANGS[fc] || fc;
+      var box = el('div', { class: 'cz-item' + (d.typed ? ' cz-said' : '') }, el('i', {}, x.o), el('b', {}, x.pl), x.w ? el('span', { class: 'cz-say' }, 'czytaj: ' + x.w) : null, w.length ? el('span', { class: 'cz-warn' }, '⚠ może zawierać: ' + w.join(', ')) : null);
       var bar = el('div', {}, el('button', { type: 'button', class: 'cz-mini', onclick: function () { speak(foreign, lang); } }, '🔊 Posłuchaj'));
-      if (app === 'english' && (toPl ? code === 'en' : true)) bar.appendChild(el('button', { type: 'button', class: 'cz-mini', onclick: function () {
+      if (app === 'english' && fc === 'en') bar.appendChild(el('button', { type: 'button', class: 'cz-mini', onclick: function () {
         var list = load(FISZKI, []);
         if (!list.some(function (c) { return c.en === foreign; })) { list.push({ en: foreign, pl: toPl ? x.pl : x.o }); store(FISZKI, list.slice(-200)); }
         this.textContent = '✓ W fiszkach';
       } }, '⭐ Do fiszek'));
       box.appendChild(bar); out.appendChild(box);
     });
-    if (d.typed && !toPl) speak(d.pozycje.map(function (x) { return x.pl; }).join(' '), 'en-GB');
+    if (d.typed && !toPl) {
+      var v = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+      if (v.length && !v.some(function (x) { return x.lang.slice(0, 2) === d.to; })) out.appendChild(el('p', { class: 'cz-note' }, 'To urządzenie nie ma głosu dla tego języka – pokaż napis rozmówcy.'));
+      else speak(d.pozycje.map(function (x) { return x.pl; }).join(' '), LANGS[d.to]);
+    }
     if (d.uciete) out.appendChild(el('p', { class: 'cz-note' }, 'Tekstu było dużo – pokazuję początek. Sfotografuj resztę osobno.'));
     out.scrollIntoView({ block: 'start', behavior: 'smooth' });
   }

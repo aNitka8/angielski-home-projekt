@@ -3,6 +3,9 @@
 Każdy etap ma w Git swój znacznik (tag), więc można wrócić do dowolnego z nich:
 `git checkout v0.2` (a potem `git checkout main`, żeby wrócić do najnowszej wersji).
 
+## v0.18.0 (17.12.2026)
+- Tłumacz: niemiecki, francuski, włoski, ukraiński, rosyjski, chiński, gruziński, armeński (z wymową zapisaną po polsku).
+
 ## v0.17.0 (17.12.2026)
 - Tłumacz głosowy na pierwszej stronie: mówisz po polsku → tekst i wymowa po angielsku (i odwrotnie).
 
